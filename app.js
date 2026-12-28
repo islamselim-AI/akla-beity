@@ -39,7 +39,24 @@ function matchDish(d){
   return true;
 }
 const fpill = (label, on, attrs) => `<button type="button" class="pill${on?" selected":""}" ${attrs}>${esc(label)}</button>`;
-const CATEGORY_OPTIONS = ['<option value="">بدون تصنيف</option>'].concat(CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`)).join("");
+const catOptions = () => ['<option value="">بدون تصنيف</option>'].concat(CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`)).join("");
+
+// ===== قوائم المناطق والتصنيفات: بتتقرأ من Firestore (areas / categories) مع بديل محلي لو القراءة فشلت =====
+const DEFAULT_AREAS = ["سموحة","سيدي جابر","العجمي","محرم بك","كليوباترا","سان ستيفانو","المندرة"];
+let AREAS = DEFAULT_AREAS.slice();
+let CATS = CATEGORIES.slice();
+let listsLoaded = false;
+async function loadLists(){
+  if (listsLoaded) return;
+  listsLoaded = true;
+  try {
+    const [a, c] = await Promise.all([getDocs(collection(db,"areas")), getDocs(collection(db,"categories"))]);
+    const aa = a.docs.map(d=>(d.data().nameAr||"").trim()).filter(Boolean).sort((x,y)=>x.localeCompare(y,"ar"));
+    const cc = c.docs.map(d=>({n:(d.data().nameAr||"").trim(), s:Number(d.data().sortOrder)||99})).filter(x=>x.n).sort((x,y)=>x.s-y.s).map(x=>x.n);
+    if (aa.length) AREAS = aa;
+    if (cc.length) CATS = cc;
+  } catch(e) { /* الفشل مش بيوقف الموقع: بنكمل بالقوايم الافتراضية */ }
+}
 
 function resultsHtml(items){
   const list = items.filter(matchDish);
@@ -52,8 +69,8 @@ function resultsHtml(items){
 }
 
 function filtersBar(items){
-  const areas = [...new Set(items.map(d=>(d.area||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
-  const cats = [...new Set(items.map(d=>(d.category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
+  const areas = AREAS.slice();
+  const cats = CATS.slice();
   const areaOpts = ['<option value="">كل المناطق</option>'].concat(areas.map(a=>`<option value="${esc(a)}"${norm(FILTERS.area)===norm(a)?" selected":""}>${esc(a)}</option>`)).join("");
   const bandRow = `<div class="filtergroup"><span class="filterlabel">التكلفة (مدى سعري، بالجنيه)</span><div class="search">${BANDS.map(b=>fpill(b.label, FILTERS.band===b.id, `data-band="${b.id}"`)).join("")}</div></div>`;
   const catRow = cats.length ? `<div class="filtergroup"><span class="filterlabel">التصنيف</span><div class="search">${fpill("كل التصنيفات", !FILTERS.cat, 'data-cat=""')}${cats.map(c=>fpill(c, norm(FILTERS.cat)===norm(c), `data-cat="${esc(c)}"`)).join("")}</div></div>` : "";
@@ -124,6 +141,7 @@ function hero(){
 
 const VIEWS = {
   async market(){
+    await loadLists();
     const snap = await getDocs(query(collection(db,"dishes"), where("active","==",true), limit(60)));
     MARKET = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     return hero()
@@ -151,6 +169,7 @@ const VIEWS = {
   async cook(){
     if (!me) { location.hash = "#/login"; return ""; }
     if (prof?.role !== "cook") return pagehead("مطبخي","الصفحة دي للطباخين","اعمل حساب طباخ عشان تعرض أكلاتك.")+panel(`<p class="empty">حسابك حساب مشتري.</p>`);
+    await loadLists();
     const kSnap = await getDoc(doc(db,"kitchens",me.uid));
     const k = kSnap.exists() ? kSnap.data() : null;
     let contact = "";
@@ -159,7 +178,7 @@ const VIEWS = {
     const orders = (await getDocs(query(collection(db,"orders"), where("cookId","==",me.uid), limit(50)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     const profileForm = `<form class="form" data-action="save-kitchen">
       <label>اسم المطبخ<input name="name" required minlength="2" maxlength="70" value="${esc(k?.name||"")}"></label>
-      <label>المنطقة<input name="area" required minlength="2" maxlength="70" value="${esc(k?.area||"")}"></label>
+      <label>المنطقة<select name="area" required><option value="">اختار المنطقة</option>${(k?.area && !AREAS.includes(k.area) ? `<option value="${esc(k.area)}" selected>${esc(k.area)}</option>` : "")}${AREAS.map(a=>`<option value="${esc(a)}"${k?.area===a?" selected":""}>${esc(a)}</option>`).join("")}</select></label>
       <label>وسيلة التواصل (واتساب/تليفون)<input name="contact" maxlength="90" value="${esc(contact)}" dir="ltr"></label>
       <label class="inline"><input type="checkbox" name="showContact" value="yes" ${k?.showContact?"checked":""}> شاركها مع المشترين المسجلين</label>
       <button class="button" type="submit">${k?"حفظ التعديل":"احفظ ملف المطبخ"}</button></form>`;
@@ -167,7 +186,7 @@ const VIEWS = {
       <label>اسم الأكلة<input name="name" required minlength="2" maxlength="80"></label>
       <label>الوصف والمكونات والحصة<textarea name="description" required minlength="4" maxlength="400"></textarea></label>
       <label>السعر بالجنيه<input name="price" required inputmode="decimal" pattern="[0-9]{1,5}(\\.[0-9]{1,2})?" dir="ltr" placeholder="120"></label>
-      <label>التصنيف<select name="category">${CATEGORY_OPTIONS}</select></label>
+      <label>التصنيف (اختياري)<select name="category">${catOptions()}</select></label>
       <label>رابط صورة (اختياري)<input name="imageUrl" maxlength="500" dir="ltr" placeholder="https://…"></label>
       <button class="button" type="submit">اعرض الأكلة</button></form>` : `<p class="empty">احفظ ملف المطبخ الأول عشان تضيف أكلات.</p>`;
     const dishList = dishes.length ? dishes.map(d=>`<div class="row details"><span>${esc(d.name)} · ${money(d.priceCents)} ${d.active?'<span class="badge">معروضة</span>':'<span class="badge rust">مخفية</span>'}</span><form data-action="toggle-dish" data-id="${d.id}"><input type="hidden" name="active" value="${d.active?"0":"1"}"><button class="button ghost smallbtn" type="submit">${d.active?"إخفاء":"إعادة عرض"}</button></form></div>`).join("") : `<p class="empty">مفيش أكلات لسه.</p>`;
