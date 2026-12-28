@@ -9,6 +9,76 @@ const STATE = {placed:"في انتظار رد المطبخ", accepted:"المط�
 const PAY = {due_on_delivery:"الدفع عند الاستلام", paid_on_delivery:"تم تحصيل النقد عند الاستلام", not_collected:"مرفوض، مفيش تحصيل", sandbox_pending:"دفع إلكتروني (تجريبي)", sandbox_paid:"دفع إلكتروني تجريبي ناجح", sandbox_failed:"الدفع التجريبي ما تمّش", sandbox_released:"الدفع التجريبي أُلغي"};
 const TONE = {placed:"gold", accepted:"", rejected:"rust", delivered:"", payment_pending:"gold", payment_failed:"rust"};
 
+// ===== فلترة البحث: المنطقة + التكلفة + الأكلة/التصنيف =====
+const FILTERS = {q:"", area:"", cat:"", band:""};
+let MARKET = null;
+const BANDS = [
+  {id:"",     label:"أي تكلفة",       min:0,     max:Infinity},
+  {id:"low",  label:"حتى ١٠٠",      min:0,     max:10000},
+  {id:"mid",  label:"من ١٠٠ لـ ٢٠٠",   min:10000, max:20000},
+  {id:"high", label:"أكثر من ٢٠٠",  min:20000, max:Infinity}
+];
+const CATEGORIES = ["مشويات","محشي وورق عنب","أكل بيتي","حلويات","فطائر ومعجنات","مقبلات وسلطات","مشروبات"];
+const norm = s => String(s||"").toLowerCase()
+  .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+  .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+  .replace(/\s+/g," ").trim();
+const hasFilters = () => !!(FILTERS.q || FILTERS.area || FILTERS.cat || FILTERS.band);
+const bandOf = id => BANDS.find(b => b.id === id) || BANDS[0];
+
+function matchDish(d){
+  const b = bandOf(FILTERS.band);
+  if (FILTERS.band) { const p = Number(d.priceCents||0); if (p < b.min || p >= b.max) return false; }
+  if (FILTERS.area && norm(d.area||"") !== norm(FILTERS.area)) return false;
+  if (FILTERS.cat && norm(d.category||"") !== norm(FILTERS.cat)) return false;
+  if (FILTERS.q) {
+    const q = norm(FILTERS.q);
+    const hay = [d.name, d.description, d.kitchenName, d.area, d.category].map(norm).join(" ");
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+const fpill = (label, on, attrs) => `<button type="button" class="pill${on?" selected":""}" ${attrs}>${esc(label)}</button>`;
+const CATEGORY_OPTIONS = ['<option value="">بدون تصنيف</option>'].concat(CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`)).join("");
+
+function resultsHtml(items){
+  const list = items.filter(matchDish);
+  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
+  const note = list.length === items.length ? `${list.length} أكلة متاحة` : `${list.length} من ${items.length} أكلة`;
+  const empty = items.length
+    ? `<p class="empty">مفيش نتائج للفلاتر دي. جرّب منطقة تانية أو امسح الفلاتر.</p>`
+    : `<p class="empty">مفيش أكلات معروضة لسه.${prof?.role==="cook"?` <a href="#/cook">اعرض أكلاتك.</a>`:""}</p>`;
+  return `<section><div class="section-head"><h2>أكلات مميزة</h2><span class="leaf-note market-note"><span class="leaf-dot" aria-hidden="true"></span>${esc(note)}</span></div>${list.length?`<div class="cards">${cards}</div>`:panel(empty)}</section>`;
+}
+
+function filtersBar(items){
+  const areas = [...new Set(items.map(d=>(d.area||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
+  const cats = [...new Set(items.map(d=>(d.category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
+  const areaOpts = ['<option value="">كل المناطق</option>'].concat(areas.map(a=>`<option value="${esc(a)}"${norm(FILTERS.area)===norm(a)?" selected":""}>${esc(a)}</option>`)).join("");
+  const bandRow = `<div class="filtergroup"><span class="filterlabel">التكلفة (مدى سعري، بالجنيه)</span><div class="search">${BANDS.map(b=>fpill(b.label, FILTERS.band===b.id, `data-band="${b.id}"`)).join("")}</div></div>`;
+  const catRow = cats.length ? `<div class="filtergroup"><span class="filterlabel">التصنيف</span><div class="search">${fpill("كل التصنيفات", !FILTERS.cat, 'data-cat=""')}${cats.map(c=>fpill(c, norm(FILTERS.cat)===norm(c), `data-cat="${esc(c)}"`)).join("")}</div></div>` : "";
+  return `<section class="filters" id="filters" aria-label="فلترة الأكلات">
+    <div class="filterhead"><span class="step" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6 21 21"/></svg></span><h3>فلتر الأكلات</h3></div>
+    <div class="filtergrid">
+      <label class="filterfield">اسم الأكلة أو المطبخ<input id="f-q" type="search" value="${esc(FILTERS.q)}" placeholder="مثال: محشي، كباب، أم علي" maxlength="60" autocomplete="off"></label>
+      <label class="filterfield">المنطقة<select id="f-area">${areaOpts}</select></label>
+    </div>
+    ${bandRow}${catRow}
+    <div class="filterfoot"><button class="button ghost smallbtn" type="button" data-clear-filters ${hasFilters()?"":"hidden"}>امسح الفلاتر</button></div>
+  </section>`;
+}
+
+function refreshMarket(){
+  const box = document.getElementById("market-results");
+  if (!box || !MARKET) return;
+  box.innerHTML = resultsHtml(MARKET);
+  document.querySelectorAll("[data-band]").forEach(b => b.classList.toggle("selected", (b.dataset.band||"") === FILTERS.band));
+  document.querySelectorAll("[data-cat]").forEach(b => b.classList.toggle("selected", norm(b.dataset.cat||"") === norm(FILTERS.cat)));
+  const clr = document.querySelector("[data-clear-filters]");
+  if (clr) clr.hidden = !hasFilters();
+}
+
+
 const view = document.getElementById("view");
 const bar = document.getElementById("authbar");
 let me = null, prof = null, notice = null, busy = false;
@@ -55,9 +125,10 @@ function hero(){
 const VIEWS = {
   async market(){
     const snap = await getDocs(query(collection(db,"dishes"), where("active","==",true), limit(60)));
-    const items = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-    const cards = items.map(d => `<article class="card"><img src="${esc(d.imageUrl || "vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
-    return hero()+`<section><div class="section-head"><h2>أكلات مميزة</h2><span class="leaf-note market-note"><span class="leaf-dot" aria-hidden="true"></span>${items.length} أكلة متاحة</span></div>${items.length?`<div class="cards">${cards}</div>`:panel(`<p class="empty">مفيش أكلات معروضة لسه.${prof?.role==="cook"?` <a href="#/cook">اعرض أكلاتك.</a>`:""}</p>`)}</section>`;
+    MARKET = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    return hero()
+      + (MARKET.length ? filtersBar(MARKET) : "")
+      + `<div id="market-results">${resultsHtml(MARKET)}</div>`;
   },
 
   async signup(){
@@ -96,6 +167,7 @@ const VIEWS = {
       <label>اسم الأكلة<input name="name" required minlength="2" maxlength="80"></label>
       <label>الوصف والمكونات والحصة<textarea name="description" required minlength="4" maxlength="400"></textarea></label>
       <label>السعر بالجنيه<input name="price" required inputmode="decimal" pattern="[0-9]{1,5}(\\.[0-9]{1,2})?" dir="ltr" placeholder="120"></label>
+      <label>التصنيف<select name="category">${CATEGORY_OPTIONS}</select></label>
       <label>رابط صورة (اختياري)<input name="imageUrl" maxlength="500" dir="ltr" placeholder="https://…"></label>
       <button class="button" type="submit">اعرض الأكلة</button></form>` : `<p class="empty">احفظ ملف المطبخ الأول عشان تضيف أكلات.</p>`;
     const dishList = dishes.length ? dishes.map(d=>`<div class="row details"><span>${esc(d.name)} · ${money(d.priceCents)} ${d.active?'<span class="badge">معروضة</span>':'<span class="badge rust">مخفية</span>'}</span><form data-action="toggle-dish" data-id="${d.id}"><input type="hidden" name="active" value="${d.active?"0":"1"}"><button class="button ghost smallbtn" type="submit">${d.active?"إخفاء":"إعادة عرض"}</button></form></div>`).join("") : `<p class="empty">مفيش أكلات لسه.</p>`;
@@ -195,13 +267,13 @@ const ACTIONS = {
     notice = {type:"ok", text:"تم حفظ ملف المطبخ."};
   },
   async "add-dish"(fd){
-    const name = String(fd.get("name")||"").trim(), description = String(fd.get("description")||"").trim(), raw = String(fd.get("price")||"").trim(), imageUrl = String(fd.get("imageUrl")||"").trim();
+    const name = String(fd.get("name")||"").trim(), description = String(fd.get("description")||"").trim(), raw = String(fd.get("price")||"").trim(), imageUrl = String(fd.get("imageUrl")||"").trim(), category = String(fd.get("category")||"").trim();
     if (name.length < 2 || description.length < 4) throw new Error("اكتب اسم الأكلة ووصفها.");
     if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) throw new Error("السعر لازم يكون بالجنيه، مثال 120 أو 120.50");
     const priceCents = Math.round(parseFloat(raw) * 100);
     if (priceCents < 100) throw new Error("أقل سعر جنيه واحد.");
     const ks = await getDoc(doc(db,"kitchens",me.uid));
-    await addDoc(collection(db,"dishes"), {cookId: me.uid, name, description, priceCents, active: true, imageUrl, kitchenName: ks.exists()? ks.data().name : "", area: ks.exists()? ks.data().area : "", createdAt: serverTimestamp()});
+    await addDoc(collection(db,"dishes"), {cookId: me.uid, name, description, priceCents, active: true, imageUrl, category, kitchenName: ks.exists()? ks.data().name : "", area: ks.exists()? ks.data().area : "", createdAt: serverTimestamp()});
     notice = {type:"ok", text:"تم عرض الأكلة."};
   },
   async "toggle-dish"(fd, id){
@@ -277,6 +349,24 @@ document.addEventListener("submit", async e => {
   await render();
 });
 
+document.addEventListener("input", e => {
+  if (e.target && e.target.id === "f-q") { FILTERS.q = e.target.value; refreshMarket(); }
+});
+document.addEventListener("change", e => {
+  if (e.target && e.target.id === "f-area") { FILTERS.area = e.target.value; refreshMarket(); }
+});
+document.addEventListener("click", e => {
+  const band = e.target.closest("[data-band]");
+  if (band) { FILTERS.band = band.dataset.band || ""; refreshMarket(); return; }
+  const cat = e.target.closest("[data-cat]");
+  if (cat) { FILTERS.cat = cat.dataset.cat || ""; refreshMarket(); return; }
+  if (e.target.closest("[data-clear-filters]")) {
+    FILTERS.q = ""; FILTERS.area = ""; FILTERS.cat = ""; FILTERS.band = "";
+    const q = document.getElementById("f-q"); if (q) q.value = "";
+    const a = document.getElementById("f-area"); if (a) a.value = "";
+    refreshMarket();
+  }
+});
 window.addEventListener("hashchange", render);
 if (READY) {
   onAuthStateChanged(auth, async u => {

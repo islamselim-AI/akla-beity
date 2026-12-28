@@ -22,3 +22,18 @@
 .actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mono{font-variant-numeric:tabular-nums}
 .stack{display:grid;gap:10px}
+
+/* ===== فلترة البحث (المنطقة / التكلفة / الأكلة والتصنيف) ===== */
+.filters{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:13px 16px;margin:14px 0 2px}
+.filterhead{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.filterhead h3{font-size:20px}
+.filtergrid{display:grid;grid-template-columns:1.5fr 1fr;gap:11px}
+.filterfield{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+.filterfield input,.filterfield select{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:600 16px/1.5 'Noto Sans Arabic',Arial,sans-serif;background:#fff;color:var(--ink)}
+.filtergroup{margin-top:11px}
+.filterlabel{display:block;font-size:14px;font-weight:800;margin-bottom:5px;color:var(--muted)}
+.filters .search{gap:8px}
+.filters .search .pill{cursor:pointer;font:800 14px/1.5 'Noto Sans Arabic',Arial,sans-serif}
+.filterfoot{margin-top:11px}
+.filterfoot [hidden]{display:none}
+@media(max-width:750px){.filtergrid{grid-template-columns:1fr}.filters{padding:11px 12px;border-radius:16px}.filterhead h3{font-size:18px}}
