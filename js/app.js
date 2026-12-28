@@ -60,7 +60,7 @@ async function loadLists(){
 
 function resultsHtml(items){
   const list = items.filter(matchDish);
-  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
+  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
   const note = list.length === items.length ? `${list.length} أكلة متاحة` : `${list.length} من ${items.length} أكلة`;
   const empty = items.length
     ? `<p class="empty">مفيش نتائج للفلاتر دي. جرّب منطقة تانية أو امسح الفلاتر.</p>`
@@ -136,7 +136,7 @@ function navBar(){
 }
 
 function hero(){
-  return `<section class="hero"><div class="hero-text"><span class="tag">أكلة بيتي · سوق الأكل البيتي</span><h1>أكل بيتي من مطابخ قريبة</h1><p>شوف الأكلات المميزة، اعرف مين بيعملها، واطلب من حسابك بالدفع عند الاستلام.</p><div class="actions"><a class="button" href="#/signup">اعمل حساب</a><a class="button alt" href="#/login">دخول</a></div></div><figure class="hero-photo"><img src="vine-leaves.jpg" alt="محشي ورق عنب من مطبخ بيتي"></figure></section>`;
+  return `<section class="hero"><div class="hero-text"><span class="tag">أكلة بيتي · سوق الأكل البيتي</span><h1>أكل بيتي من مطابخ قريبة</h1><p>شوف الأكلات المميزة، اعرف مين بيعملها، واطلب من حسابك بالدفع عند الاستلام.</p><div class="actions"><a class="button" href="#/signup">اعمل حساب</a><a class="button alt" href="#/login">دخول</a></div></div><figure class="hero-photo"><img src="images/vine-leaves.jpg" alt="محشي ورق عنب من مطبخ بيتي"></figure></section>`;
 }
 
 const VIEWS = {
@@ -234,7 +234,7 @@ const VIEWS = {
     let k = null, contact = "";
     try { const ks = await getDoc(doc(db,"kitchens",d.cookId)); k = ks.exists()? ks.data():null; } catch {}
     if (me) { try { const c = await getDoc(doc(db,"kitchens",d.cookId,"private","contact")); contact = c.exists()? c.data().contact:""; } catch {} }
-    const info = `<div class="orderprod"><img class="miniimg thumb" src="${esc(d.imageUrl||"vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='vine-leaves.jpg'"><div><h3>${esc(d.name)}</h3><p class="muted">${esc(k?.name||d.kitchenName||"مطبخ بيتي")}${(k?.area||d.area)?` · ${esc(k?.area||d.area)}`:""}</p></div></div><div class="row rule"><span class="qty">سعر الحصة</span><span class="price">${money(d.priceCents)}</span></div><p class="muted">${esc(d.description)}</p>${contact?`<p class="details">التواصل: <bdi>${esc(contact)}</bdi></p>`:""}`;
+    const info = `<div class="orderprod"><img class="miniimg thumb" src="${esc(d.imageUrl||"images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div><h3>${esc(d.name)}</h3><p class="muted">${esc(k?.name||d.kitchenName||"مطبخ بيتي")}${(k?.area||d.area)?` · ${esc(k?.area||d.area)}`:""}</p></div></div><div class="row rule"><span class="qty">سعر الحصة</span><span class="price">${money(d.priceCents)}</span></div><p class="muted">${esc(d.description)}</p>${contact?`<p class="details">التواصل: <bdi>${esc(contact)}</bdi></p>`:""}`;
     let buy;
     if (!me) buy = `<p class="empty">سجّل دخولك كمشتري عشان تطلب. <a href="#/login">دخول</a> · <a href="#/signup">حساب جديد</a></p>`;
     else if (prof?.role !== "buyer") buy = `<p class="empty">الطلب متاح من حساب المشتري بس.</p>`;
