@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, connectAuthEmulator} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, limit, getDocs, serverTimestamp, connectFirestoreEmulator} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, limit, getDocs, serverTimestamp, connectFirestoreEmulator} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import {FIREBASE_CONFIG, USE_EMULATOR, EMULATOR_PROJECT_ID, READY} from "./firebase-config.js";
 
 const money = c => `${new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format((c||0)/100)} ج.م.`;
@@ -130,7 +130,7 @@ function setupNotice(){
 
 function navBar(){
   if (!me) return `<a class="button ghost smallbtn" href="#/login">دخول</a><a class="button alt smallbtn" href="#/signup">اعمل حساب</a>`;
-  const role = prof?.role === "cook" ? "طباخ" : prof?.role === "buyer" ? "مشتري" : "";
+  const role = prof?.role === "cook" ? "شيف" : prof?.role === "buyer" ? "مشتري" : "";
   const home = prof?.role === "cook" ? `<a class="button ghost smallbtn" href="#/cook">مطبخي</a>` : `<a class="button ghost smallbtn" href="#/orders">طلباتي</a>`;
   return `<span class="navnote">${esc(prof?.name || me.email || "")}${role?` · ${role}`:""}</span>${home}<form data-action="logout" class="inline-form"><button class="button ghost smallbtn" type="submit">خروج</button></form>`;
 }
@@ -142,7 +142,7 @@ function hero(){
 const VIEWS = {
   async market(){
     await loadLists();
-    const snap = await getDocs(query(collection(db,"dishes"), where("active","==",true), limit(60)));
+    const snap = await getDocs(query(collection(db,"dishes"), where("active","==",true), limit(300)));
     MARKET = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     return hero()
       + filtersBar(MARKET)
@@ -152,7 +152,7 @@ const VIEWS = {
   async signup(){
     if (me && prof) { location.hash = prof.role === "cook" ? "#/cook" : "#/orders"; return ""; }
     return pagehead("حساب جديد","ابدأ مع أكلة بيتي","اختار هتستخدم الموقع إزاي، واملأ بياناتك.")+panel(`<form class="form" data-action="signup">
-      <label>نوع الحساب<select name="role"><option value="buyer">مشتري · بطلب أكل</option><option value="cook">طباخ · بعرض أكلاتي</option></select></label>
+      <label>نوع الحساب<select name="role"><option value="buyer">مشتري · بطلب أكل</option><option value="cook">شيف · بعرض أكلاتي</option></select></label>
       <label>اسمك<input name="name" required minlength="2" maxlength="70" autocomplete="name"></label>
       <label>البريد الإلكتروني<input name="email" type="email" required maxlength="150" autocomplete="email" dir="ltr"></label>
       <label>كلمة السر (١٢ حرف على الأقل)<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" dir="ltr"></label>
@@ -168,13 +168,13 @@ const VIEWS = {
 
   async cook(){
     if (!me) { location.hash = "#/login"; return ""; }
-    if (prof?.role !== "cook") return pagehead("مطبخي","الصفحة دي للطباخين","اعمل حساب طباخ عشان تعرض أكلاتك.")+panel(`<p class="empty">حسابك حساب مشتري.</p>`);
+    if (prof?.role !== "cook") return pagehead("مطبخي","الصفحة دي للشيفات","اعمل حساب شيف عشان تعرض أكلاتك.")+panel(`<p class="empty">حسابك حساب مشتري.</p>`);
     await loadLists();
     const kSnap = await getDoc(doc(db,"kitchens",me.uid));
     const k = kSnap.exists() ? kSnap.data() : null;
     let contact = "";
     if (k) { try { const c = await getDoc(doc(db,"kitchens",me.uid,"private","contact")); contact = c.exists()? c.data().contact : ""; } catch {} }
-    const dishes = (await getDocs(query(collection(db,"dishes"), where("cookId","==",me.uid), limit(60)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    const dishes = (await getDocs(query(collection(db,"dishes"), where("cookId","==",me.uid), limit(300)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     const orders = (await getDocs(query(collection(db,"orders"), where("cookId","==",me.uid), limit(50)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     const profileForm = `<form class="form" data-action="save-kitchen">
       <label>اسم المطبخ<input name="name" required minlength="2" maxlength="70" value="${esc(k?.name||"")}"></label>
@@ -189,12 +189,33 @@ const VIEWS = {
       <label>التصنيف (اختياري)<select name="category">${catOptions()}</select></label>
       <label>رابط صورة (اختياري)<input name="imageUrl" maxlength="500" dir="ltr" placeholder="https://…"></label>
       <button class="button" type="submit">اعرض الأكلة</button></form>` : `<p class="empty">احفظ ملف المطبخ الأول عشان تضيف أكلات.</p>`;
-    const dishList = dishes.length ? dishes.map(d=>`<div class="row details"><span>${esc(d.name)} · ${money(d.priceCents)} ${d.active?'<span class="badge">معروضة</span>':'<span class="badge rust">مخفية</span>'}</span><form data-action="toggle-dish" data-id="${d.id}"><input type="hidden" name="active" value="${d.active?"0":"1"}"><button class="button ghost smallbtn" type="submit">${d.active?"إخفاء":"إعادة عرض"}</button></form></div>`).join("") : `<p class="empty">مفيش أكلات لسه.</p>`;
+    const dishList = dishes.length ? dishes.map(d=>`<div class="row details"><span>${esc(d.name)} · ${money(d.priceCents)} ${d.active?'<span class="badge">معروضة</span>':'<span class="badge rust">مخفية</span>'}</span><form data-action="toggle-dish" data-id="${d.id}"><input type="hidden" name="active" value="${d.active?"0":"1"}"><button class="button ghost smallbtn" type="submit">${d.active?"إخفاء":"إعادة عرض"}</button></form><a class="button ghost smallbtn" href="#/dish-edit/${d.id}">تعديل أو حذف</a></div>`).join("") : `<p class="empty">مفيش أكلات لسه.</p>`;
     const orderList = orders.length ? orders.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents)}</span></div><p class="muted">${esc(o.address)} · <bdi>${esc(o.phone)}</bdi></p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : `<p class="empty">مفيش طلبات لسه.</p>`;
-    return pagehead("حساب الطباخ","لوحة مطبخي", k ? `${k.name} · ${k.area}` : "ابدأ بملف مطبخك")
+    return pagehead("حساب الشيف","لوحة مطبخي", k ? `${k.name} · ${k.area}` : "ابدأ بملف مطبخك")
       + panel(`<div class="panelhead"><span class="step">١</span><h3>ملف المطبخ</h3></div>${profileForm}`)
       + panel(`<div class="panelhead"><span class="step">٢</span><h3>أكلاتي المميزة</h3></div>${dishForm}<hr class="sep">${dishList}`)
       + `<div class="section-head"><h2>الطلبات الواردة</h2></div>${orderList}`;
+  },
+
+  async "dish-edit"(id){
+    if (!me) { location.hash = "#/login"; return ""; }
+    if (!id) { location.hash = "#/cook"; return ""; }
+    await loadLists();
+    const s = await getDoc(doc(db,"dishes",id));
+    if (!s.exists()) return pagehead("تعديل أكلة","الأكلة مش موجودة","")+panel(`<p class="empty">يمكن اتمسحت. <a href="#/cook">رجوع للوحة الشيف.</a></p>`);
+    const d = s.data();
+    if (d.cookId !== me.uid) return pagehead("تعديل أكلة","الأكلة دي مش بتاعتك","الشيف صاحب الأكلة بس اللي يقدر يعدّلها أو يحذفها.")+panel(`<p class="empty"><a href="#/cook">رجوع للوحة الشيف.</a></p>`);
+    const catOpts = ['<option value="">بدون تصنيف</option>'].concat(CATS.map(c=>`<option value="${esc(c)}"${norm(d.category||"")===norm(c)?" selected":""}>${esc(c)}</option>`)).join("");
+    const priceVal = (Number(d.priceCents||0)/100).toFixed(2).replace(/\.00$/,"");
+    return pagehead("تعديل أكلة","عدّل أكلتك أو امسحها","التعديل بيظهر للمشترين على طول.")
+      + panel(`<form class="form" data-action="update-dish" data-id="${esc(id)}">
+      <label>اسم الأكلة<input name="name" required minlength="2" maxlength="80" value="${esc(d.name||"")}"></label>
+      <label>الوصف والمكونات والحصة<textarea name="description" required minlength="4" maxlength="400">${esc(d.description||"")}</textarea></label>
+      <label>السعر بالجنيه<input name="price" required inputmode="decimal" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" dir="ltr" value="${priceVal}"></label>
+      <label>التصنيف (اختياري)<select name="category">${catOpts}</select></label>
+      <label>رابط صورة (اختياري)<input name="imageUrl" maxlength="500" dir="ltr" value="${esc(d.imageUrl||"")}"></label>
+      <button class="button" type="submit">حفظ التعديل</button> <a class="button ghost" href="#/cook">رجوع</a></form>`)
+      + panel(`<div class="panelhead"><h3>حذف الأكلة</h3></div><p class="muted">الحذف نهائي ومش بيرجع. لو عايز تخفيها بس، استخدم «إخفاء» من لوحة الشيف.</p><form data-action="delete-dish" data-id="${esc(id)}"><button class="button ghost" type="submit">حذف الأكلة نهائيًا</button></form>`);
   },
 
   async orders(){
@@ -208,7 +229,7 @@ const VIEWS = {
   async dish(id){
     if (!id) { location.hash = "#/"; return ""; }
     const s = await getDoc(doc(db,"dishes",id));
-    if (!s.exists()) return pagehead("أكلة","الأكلة مش موجودة","يمكن الطباخ شالها من العرض.");
+    if (!s.exists()) return pagehead("أكلة","الأكلة مش موجودة","يمكن الشيف شالها من العرض.");
     const d = s.data();
     let k = null, contact = "";
     try { const ks = await getDoc(doc(db,"kitchens",d.cookId)); k = ks.exists()? ks.data():null; } catch {}
@@ -294,6 +315,27 @@ const ACTIONS = {
     const ks = await getDoc(doc(db,"kitchens",me.uid));
     await addDoc(collection(db,"dishes"), {cookId: me.uid, name, description, priceCents, active: true, imageUrl, category, kitchenName: ks.exists()? ks.data().name : "", area: ks.exists()? ks.data().area : "", createdAt: serverTimestamp()});
     notice = {type:"ok", text:"تم عرض الأكلة."};
+  },
+  async "update-dish"(fd, id){
+    const name = String(fd.get("name")||"").trim(), description = String(fd.get("description")||"").trim(), raw = String(fd.get("price")||"").trim(), imageUrl = String(fd.get("imageUrl")||"").trim(), category = String(fd.get("category")||"").trim();
+    if (name.length < 2 || description.length < 4) throw new Error("اكتب اسم الأكلة ووصفها.");
+    if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) throw new Error("السعر لازم يكون بالجنيه، مثال 120 أو 120.50");
+    const priceCents = Math.round(parseFloat(raw) * 100);
+    if (priceCents < 100) throw new Error("أقل سعر جنيه واحد.");
+    const s = await getDoc(doc(db,"dishes",id));
+    if (!s.exists()) throw new Error("الأكلة مش موجودة.");
+    if (s.data().cookId !== me.uid) throw new Error("ماتقدرش تعدّل أكلة مش بتاعتك.");
+    await updateDoc(doc(db,"dishes",id), {name, description, priceCents, category, imageUrl, updatedAt: serverTimestamp()});
+    notice = {type:"ok", text:"تم حفظ التعديل."};
+    location.hash = "#/cook";
+  },
+  async "delete-dish"(fd, id){
+    const s = await getDoc(doc(db,"dishes",id));
+    if (!s.exists()) throw new Error("الأكلة مش موجودة.");
+    if (s.data().cookId !== me.uid) throw new Error("ماتقدرش تمسح أكلة مش بتاعتك.");
+    await deleteDoc(doc(db,"dishes",id));
+    notice = {type:"ok", text:"تم حذف الأكلة."};
+    location.hash = "#/cook";
   },
   async "toggle-dish"(fd, id){
     await updateDoc(doc(db,"dishes",id), {active: fd.get("active") === "1"});
