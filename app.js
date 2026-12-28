@@ -127,7 +127,7 @@ const VIEWS = {
     const snap = await getDocs(query(collection(db,"dishes"), where("active","==",true), limit(60)));
     MARKET = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     return hero()
-      + (MARKET.length ? filtersBar(MARKET) : "")
+      + filtersBar(MARKET)
       + `<div id="market-results">${resultsHtml(MARKET)}</div>`;
   },
 
