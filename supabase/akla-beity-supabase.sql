@@ -496,3 +496,18 @@ INSERT INTO cook (user_id, kitchen_name, country_code, governorate, area_name, s
  ('a8888888-8888-4888-8888-888888888888','مطبخ أبو زيد (تجريبي)','JO','عمّان','عبدون', false,'licensed', true),
  ('a9999999-9999-4999-8999-999999999999','مطبخ أم يوسف (تجريبي)','PS','رام الله','البييرة', false,'unlicensed', true)
 ON CONFLICT (user_id) DO NOTHING;
+
+/* ===== ٤) مناطق المطابخ التجريبية + أكلات مشتركة بين شيفين ===== */
+UPDATE cook SET governorate = 'الإسكندرية', area_name = 'سيدي بشر'
+WHERE user_id = 'a1111111-1111-4111-8111-111111111111';
+UPDATE cook SET governorate = 'الإسكندرية', area_name = 'سموحة'
+WHERE user_id = 'a2222222-2222-4222-8222-222222222222';
+
+INSERT INTO dish (cook_id, name, description, price_cents, category_name, image_url, active, is_demo)
+SELECT v.cook_id::uuid, v.name, v.description, v.price_cents, v.category_name, v.image_url, true, true
+FROM (VALUES
+ ('a2222222-2222-4222-8222-222222222222','محشي ورق عنب (تجريبي)','ورق عنب باللحمة والليمون، الحصة ٦ قطع — بيانات تجريبية',13500,'محشي وورق عنب','https://islamselim-ai.github.io/akla-beity/images/vine-leaves.jpg'),
+ ('a2222222-2222-4222-8222-222222222222','بسبوسة بالقشطة (تجريبي)','صينية بسبوسة بالسمن البلدي والقشطة — بيانات تجريبية',5500,'حلويات','https://islamselim-ai.github.io/akla-beity/images/dishes/basbousa.jpg'),
+ ('a2222222-2222-4222-8222-222222222222','أم علي (تجريبي)','أم علي بالمكسرات والقشطة من الفرن، صينية تكفي ٣ أفراد — بيانات تجريبية',9000,'حلويات','https://islamselim-ai.github.io/akla-beity/images/dishes/om-ali.jpg')
+) AS v(cook_id,name,description,price_cents,category_name,image_url)
+WHERE NOT EXISTS (SELECT 1 FROM dish d WHERE d.cook_id = v.cook_id::uuid AND d.name = v.name AND d.is_demo);
