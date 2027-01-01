@@ -319,3 +319,90 @@ UNION ALL SELECT 'dishes', count(*)::text FROM dish WHERE is_demo
 UNION ALL SELECT 'categories_covered', count(DISTINCT category_name)::text FROM dish WHERE is_demo;
 
 COMMIT;
+
+/* أكلة بيتي — عملة لكل بلد + شارة رمادية لغير المرخّص */
+BEGIN;
+
+CREATE TABLE IF NOT EXISTS country_currency (
+    country_code varchar(2) PRIMARY KEY,
+    currency     varchar(3)  NOT NULL,
+    symbol       varchar(12) NOT NULL
+);
+INSERT INTO country_currency (country_code, currency, symbol) VALUES
+ ('EG','EGP','ج.م'), ('SA','SAR','ر.س'), ('AE','AED','د.إ'), ('KW','KWD','د.ك'),
+ ('QA','QAR','ر.ق'), ('BH','BHD','د.ب'), ('OM','OMR','ر.ع'), ('YE','YER','ر.ي'),
+ ('JO','JOD','د.أ'), ('LB','LBP','ل.ل'), ('SY','SYP','ل.س'), ('IQ','IQD','د.ع'),
+ ('PS','ILS','₪'),   ('LY','LYD','د.ل'), ('TN','TND','د.ت'), ('DZ','DZD','د.ج'),
+ ('MA','MAD','د.م'), ('SD','SDG','ج.س'), ('MR','MRU','أ.م'), ('SO','SOS','ش.ص'),
+ ('DJ','DJF','ف.ج'), ('KM','KMF','ف.ق')
+ON CONFLICT (country_code) DO UPDATE SET currency = EXCLUDED.currency, symbol = EXCLUDED.symbol;
+
+ALTER TABLE country_currency ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS p_currency_read ON country_currency;
+CREATE POLICY p_currency_read ON country_currency FOR SELECT USING (true);
+
+ALTER TABLE cook ADD COLUMN IF NOT EXISTS currency varchar(3);
+UPDATE cook SET currency = cc.currency FROM country_currency cc WHERE cc.country_code = cook.country_code AND cook.currency IS NULL;
+
+DROP VIEW IF EXISTS v_dish_market;
+CREATE VIEW v_dish_market AS
+SELECT d.id, d.name, d.description, d.price_cents, d.image_url, d.active,
+       d.cook_id, u.name AS cook_name, k.kitchen_name, k.show_contact,
+       k.country_code, k.governorate, COALESCE(k.area_name, a.name_ar) AS area_name,
+       k.license_status, k.is_demo AS cook_is_demo, d.is_demo AS dish_is_demo,
+       d.category_id, COALESCE(d.category_name, cat.name_ar) AS category_name,
+       COALESCE(k.currency, cc.currency, 'EGP') AS currency,
+       COALESCE(cc.symbol, 'ج.م') AS currency_symbol,
+       d.created_at, d.updated_at
+FROM dish d
+JOIN cook k ON k.user_id = d.cook_id
+JOIN app_user u ON u.id = d.cook_id
+LEFT JOIN area a ON a.id = k.area_id
+LEFT JOIN category cat ON cat.id = d.category_id
+LEFT JOIN country_currency cc ON cc.country_code = k.country_code;
+
+GRANT SELECT ON country_currency TO anon, authenticated;
+GRANT SELECT ON v_dish_market TO anon, authenticated;
+
+CREATE OR REPLACE VIEW v_order_details WITH (security_invoker = true) AS
+SELECT o.id, o.created_at, o.state,
+       CASE o.state
+            WHEN 'placed' THEN 'في انتظار رد المطبخ'
+            WHEN 'accepted' THEN 'المطبخ وافق على الطلب'
+            WHEN 'rejected' THEN 'المطبخ اعتذر عن الطلب'
+            WHEN 'delivered' THEN 'تم التسليم'
+            WHEN 'payment_pending' THEN 'في انتظار الدفع'
+            WHEN 'payment_failed' THEN 'الدفع ما تمّش'
+            WHEN 'cancelled' THEN 'الطلب ملغي'
+       END AS state_ar,
+       o.method, COALESCE(co.payment, ca.payment) AS payment,
+       o.qty, o.unit_cents, o.total_cents, o.dish_id, o.dish_name,
+       d.name AS dish_current_name,
+       o.buyer_id, b.name AS buyer_name, b.email AS buyer_email,
+       o.cook_id, k.name AS cook_name, o.address, o.phone,
+       COALESCE(ck.currency, cc.currency, 'EGP') AS currency,
+       COALESCE(cc.symbol, 'ج.م') AS currency_symbol
+FROM orders o
+LEFT JOIN app_user b ON b.id = o.buyer_id
+LEFT JOIN app_user k ON k.id = o.cook_id
+LEFT JOIN dish d ON d.id = o.dish_id
+LEFT JOIN cook ck ON ck.user_id = o.cook_id
+LEFT JOIN country_currency cc ON cc.country_code = ck.country_code
+LEFT JOIN cash_order co ON co.order_id = o.id
+LEFT JOIN card_order ca ON ca.order_id = o.id;
+
+/* أسعار واقعية لسوق كل بلد */
+UPDATE dish SET price_cents = 5500  WHERE is_demo AND name LIKE 'كبسة لحم%';
+UPDATE dish SET price_cents = 2500  WHERE is_demo AND name LIKE 'معمول بالتمر%';
+UPDATE dish SET price_cents = 800   WHERE is_demo AND name LIKE 'عصير ليمون%';
+UPDATE dish SET price_cents = 3000  WHERE is_demo AND name LIKE 'ورق عنب سعودي%';
+UPDATE dish SET price_cents = 8500  WHERE is_demo AND name LIKE 'مشاوي مشكلة%';
+UPDATE dish SET price_cents = 4500  WHERE is_demo AND name LIKE 'مجبوس دجاج%';
+UPDATE dish SET price_cents = 1200  WHERE is_demo AND name LIKE 'لقيمات%';
+UPDATE dish SET price_cents = 1500  WHERE is_demo AND name LIKE 'فتوش%';
+
+SELECT cc.symbol AS currency, count(*) AS dishes, min(d.price_cents)/100.0 AS min_price, max(d.price_cents)/100.0 AS max_price
+FROM dish d JOIN cook k ON k.user_id = d.cook_id JOIN country_currency cc ON cc.country_code = k.country_code
+WHERE d.is_demo GROUP BY cc.symbol ORDER BY cc.symbol;
+
+COMMIT;
