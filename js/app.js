@@ -1,7 +1,4 @@
-import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, connectAuthEmulator} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, limit, getDocs, serverTimestamp, connectFirestoreEmulator} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import {FIREBASE_CONFIG, USE_EMULATOR, EMULATOR_PROJECT_ID, READY} from "./firebase-config.js";
+import {READY, onAuthChange, signUpUser, ensureProfile, signInUser, signOutUser, getProfile, listAreas, listCategories, listMarket, getKitchen, getContact, saveKitchen, listDishesByCook, getDish, addDish, updateDish, setDishActive, deleteDish, listOrdersByCook, listOrdersByBuyer, getOrder, placeOrder, cookSetState, simulatePayment} from "./db.js";
 import {GEO} from "./geo-data.js";
 
 const money = c => `${new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format((c||0)/100)} ج.م.`;
@@ -73,9 +70,7 @@ async function loadLists(){
   if (listsLoaded) return;
   listsLoaded = true;
   try {
-    const [a, c] = await Promise.all([getDocs(collection(db,"areas")), getDocs(collection(db,"categories"))]);
-    const aa = a.docs.map(d=>(d.data().nameAr||"").trim()).filter(Boolean).sort((x,y)=>x.localeCompare(y,"ar"));
-    const cc = c.docs.map(d=>({n:(d.data().nameAr||"").trim(), s:Number(d.data().sortOrder)||99})).filter(x=>x.n).sort((x,y)=>x.s-y.s).map(x=>x.n);
+    const [aa, cc] = await Promise.all([listAreas(), listCategories()]);
     // مناطق Firestore القديمة بتتضاف لمناطق الإسكندرية، عشان الأكلات والمطابخ اللي عليها تفضل قابلة للفلترة
     if (aa.length) {
       const alex = govsOf("EG").find(g => g[0] === "الإسكندرية");
@@ -85,9 +80,13 @@ async function loadLists(){
   } catch(e) { /* الفشل مش بيوقف الموقع: بنكمل بالقوايم الافتراضية */ }
 }
 
+const licenseBadge = st => st === "licensed" ? '<span class="badge license">مرخّص من وزارة الصحة</span>' : "";
+const demoBadge = on => on ? '<span class="badge demo">بيانات تجريبية</span>' : "";
+const badgesFor = o => licenseBadge(o.licenseStatus) + demoBadge(o.isDemo);
+
 function resultsHtml(items){
   const list = items.filter(matchDish);
-  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
+  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="badges">${badgesFor(d)}</div><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
   const note = list.length === items.length ? `${list.length} أكلة متاحة` : `${list.length} من ${items.length} أكلة`;
   const empty = items.length
     ? `<p class="empty">مفيش نتائج للفلاتر دي. جرّب بلد أو محافظة أو منطقة تانية، أو امسح الفلاتر.</p>`
@@ -186,24 +185,19 @@ const view = document.getElementById("view");
 const bar = document.getElementById("authbar");
 let me = null, prof = null, notice = null, busy = false;
 
-const app = READY ? initializeApp(USE_EMULATOR ? {...FIREBASE_CONFIG, projectId: EMULATOR_PROJECT_ID, authDomain: `${EMULATOR_PROJECT_ID}.firebaseapp.com`} : FIREBASE_CONFIG) : null;
-const auth = app ? getAuth(app) : null;
-const db = app ? getFirestore(app) : null;
-if (app && USE_EMULATOR) {
-  connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings:true});
-  connectFirestoreEmulator(db, "127.0.0.1", 8081);
-}
 
 function msgFor(e){
-  const c = e?.code || "";
-  if (c.includes("email-already-in-use")) return "البريد ده معمول بيه حساب بالفعل. جرّب تسجيل الدخول.";
-  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found") || c.includes("invalid-email")) return "البريد أو كلمة السر غلط.";
-  if (c.includes("weak-password")) return "كلمة السر لازم ١٢ حرف على الأقل.";
-  if (c.includes("permission-denied")) return "ماعندكش صلاحية للخطوة دي.";
-  if (c.includes("failed-precondition")) return "السيرفر محتاج فهرس للاستعلام ده. بلّغ الإدارة.";
-  if (c.includes("unavailable") || c.includes("network")) return "مفيش اتصال. جرّب تاني.";
-  if (c.includes("too-many-requests")) return "محاولات كتير. استنى شوية.";
-  return e?.message ? String(e.message) : "حصلت مشكلة. جرّب تاني.";
+  const m = String(e?.message || e?.error_description || "");
+  const c = String(e?.code || "");
+  if (/Invalid login credentials/i.test(m) || c === "invalid_credentials") return "البريد أو كلمة السر غلط.";
+  if (/already registered|already been registered/i.test(m) || c === "user_already_exists") return "البريد ده معمول بيه حساب بالفعل. جرّب تسجيل الدخول.";
+  if (/Password should be|weak.?password/i.test(m) || c === "weak_password") return "كلمة السر لازم ١٢ حرف على الأقل.";
+  if (/Email not confirmed/i.test(m) || c === "email_not_confirmed") return "لازم تأكد بريدك الأول — افتح رابط التأكيد اللي بعتناه على إيميلك، وبعدها سجّل الدخول.";
+  if (/row-level security|permission denied/i.test(m) || c === "42501") return "ماعندكش صلاحية للخطوة دي.";
+  if (/duplicate key/i.test(m) || c === "23505") return "البيانات دي متسجلة بالفعل.";
+  if (/Failed to fetch|network|Load failed/i.test(m)) return "مفيش اتصال. جرّب تاني.";
+  if (/rate limit|too many/i.test(m)) return "محاولات كتير. استنى شوية.";
+  return m || "حصلت مشكلة. جرّب تاني.";
 }
 const msgHtml = m => `<div class="msg ${m.type}">${esc(m.text)}</div>`;
 const pagehead = (tag,t,p) => `<div class="pagehead"><span class="tag">${esc(tag)}</span><h1>${esc(t)}</h1>${p?`<p>${esc(p)}</p>`:""}</div>`;
@@ -211,7 +205,7 @@ const panel = (body, cls="") => `<section class="panel ${cls}">${body}</section>
 const stateBadge = s => `<span class="badge ${TONE[s]||""}">${esc(STATE[s]||s)}</span>`;
 
 function setupNotice(){
-  return pagehead("إعداد مطلوب","الموقع مستني إعدادات Firebase","")+panel(`<p class="muted">لسه مفيش مشروع Firebase متوصل بالموقع. لما يتم إنشاء المشروع في حسابك، بنحط إعداداته في ملف <bdi>firebase-config.js</bdi> والموقع يشتغل.</p>`);
+  return pagehead("إعداد مطلوب","الموقع مستني إعدادات Supabase","")+panel(`<p class="muted">لسه مفيش مشروع Supabase متوصل بالموقع. بنحط عنوان المشروع والمفتاح العام في ملف <bdi>supabase-config.js</bdi> والموقع يشتغل.</p>`);
 }
 
 function navBar(){
@@ -228,8 +222,7 @@ function hero(){
 const VIEWS = {
   async market(){
     await loadLists();
-    const snap = await getDocs(query(collection(db,"dishes"), where("active","==",true), limit(300)));
-    MARKET = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    MARKET = await listMarket();
     return hero()
       + filtersBar(MARKET)
       + `<div id="market-results">${resultsHtml(MARKET)}</div>`;
@@ -256,12 +249,11 @@ const VIEWS = {
     if (!me) { location.hash = "#/login"; return ""; }
     if (prof?.role !== "cook") return pagehead("مطبخي","الصفحة دي للشيفات","اعمل حساب شيف عشان تعرض أكلاتك.")+panel(`<p class="empty">حسابك حساب مشتري.</p>`);
     await loadLists();
-    const kSnap = await getDoc(doc(db,"kitchens",me.uid));
-    const k = kSnap.exists() ? kSnap.data() : null;
+    const k = await getKitchen(me.id);
     let contact = "";
-    if (k) { try { const c = await getDoc(doc(db,"kitchens",me.uid,"private","contact")); contact = c.exists()? c.data().contact : ""; } catch {} }
-    const dishes = (await getDocs(query(collection(db,"dishes"), where("cookId","==",me.uid), limit(300)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-    const orders = (await getDocs(query(collection(db,"orders"), where("cookId","==",me.uid), limit(50)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    if (k) { try { contact = await getContact(me.id); } catch {} }
+    const dishes = await listDishesByCook(me.id);
+    const orders = await listOrdersByCook(me.id);
     const profileForm = `<form class="form" data-action="save-kitchen">
       <label>اسم المطبخ<input name="name" required minlength="2" maxlength="70" value="${esc(k?.name||"")}"></label>
       ${geoFields("k", {country:k?.countryCode, gov:k?.governorate, area:k?.area, required:true})}
@@ -278,7 +270,7 @@ const VIEWS = {
     const dishList = dishes.length ? dishes.map(d=>`<div class="row details"><span>${esc(d.name)} · ${money(d.priceCents)} ${d.active?'<span class="badge">معروضة</span>':'<span class="badge rust">مخفية</span>'}</span><form data-action="toggle-dish" data-id="${d.id}"><input type="hidden" name="active" value="${d.active?"0":"1"}"><button class="button ghost smallbtn" type="submit">${d.active?"إخفاء":"إعادة عرض"}</button></form><a class="button ghost smallbtn" href="#/dish-edit/${d.id}">تعديل أو حذف</a></div>`).join("") : `<p class="empty">مفيش أكلات لسه.</p>`;
     const orderList = orders.length ? orders.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents)}</span></div><p class="muted">${esc(o.address)} · <bdi>${esc(o.phone)}</bdi></p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : `<p class="empty">مفيش طلبات لسه.</p>`;
     return pagehead("حساب الشيف","لوحة مطبخي", k ? `${k.name} · ${k.area}` : "ابدأ بملف مطبخك")
-      + panel(`<div class="panelhead"><span class="step">١</span><h3>ملف المطبخ</h3></div>${profileForm}`)
+      + panel(`<div class="panelhead"><span class="step">١</span><h3>ملف المطبخ</h3></div>${k?`<div class="badges">${licenseBadge(k.licenseStatus)||'<span class="badge rust">الترخيص غير مكتمل — من غير شارة</span>'}</div><p class="fine">حالة الترخيص بيتحكم فيها الموقع، مش حسابك.</p>`:""}${profileForm}`)
       + panel(`<div class="panelhead"><span class="step">٢</span><h3>أكلاتي المميزة</h3></div>${dishForm}<hr class="sep">${dishList}`)
       + `<div class="section-head"><h2>الطلبات الواردة</h2></div>${orderList}`;
   },
@@ -287,10 +279,9 @@ const VIEWS = {
     if (!me) { location.hash = "#/login"; return ""; }
     if (!id) { location.hash = "#/cook"; return ""; }
     await loadLists();
-    const s = await getDoc(doc(db,"dishes",id));
-    if (!s.exists()) return pagehead("تعديل أكلة","الأكلة مش موجودة","")+panel(`<p class="empty">يمكن اتمسحت. <a href="#/cook">رجوع للوحة الشيف.</a></p>`);
-    const d = s.data();
-    if (d.cookId !== me.uid) return pagehead("تعديل أكلة","الأكلة دي مش بتاعتك","الشيف صاحب الأكلة بس اللي يقدر يعدّلها أو يحذفها.")+panel(`<p class="empty"><a href="#/cook">رجوع للوحة الشيف.</a></p>`);
+    const d = await getDish(id);
+    if (!d) return pagehead("تعديل أكلة","الأكلة مش موجودة","")+panel(`<p class="empty">يمكن اتمسحت. <a href="#/cook">رجوع للوحة الشيف.</a></p>`);
+    if (d.cookId !== me.id) return pagehead("تعديل أكلة","الأكلة دي مش بتاعتك","الشيف صاحب الأكلة بس اللي يقدر يعدّلها أو يحذفها.")+panel(`<p class="empty"><a href="#/cook">رجوع للوحة الشيف.</a></p>`);
     const catOpts = ['<option value="">بدون تصنيف</option>'].concat(CATS.map(c=>`<option value="${esc(c)}"${norm(d.category||"")===norm(c)?" selected":""}>${esc(c)}</option>`)).join("");
     const priceVal = (Number(d.priceCents||0)/100).toFixed(2).replace(/\.00$/,"");
     return pagehead("تعديل أكلة","عدّل أكلتك أو امسحها","التعديل بيظهر للمشترين على طول.")
@@ -306,21 +297,19 @@ const VIEWS = {
 
   async orders(){
     if (!me) { location.hash = "#/login"; return ""; }
-    const snap = await getDocs(query(collection(db,"orders"), where("buyerId","==",me.uid), limit(50)));
-    const items = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    const items = await listOrdersByBuyer(me.id);
     return pagehead("حساب المشتري","طلباتي","تابع حالة كل طلب من هنا.")
       + (items.length ? items.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents)}</span></div><p class="muted">${esc(o.address)}</p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : panel(`<p class="empty">مفيش طلبات لسه. <a href="#/">شوف الأكلات.</a></p>`));
   },
 
   async dish(id){
     if (!id) { location.hash = "#/"; return ""; }
-    const s = await getDoc(doc(db,"dishes",id));
-    if (!s.exists()) return pagehead("أكلة","الأكلة مش موجودة","يمكن الشيف شالها من العرض.");
-    const d = s.data();
+    const d = await getDish(id);
+    if (!d) return pagehead("أكلة","الأكلة مش موجودة","يمكن الشيف شالها من العرض.");
     let k = null, contact = "";
-    try { const ks = await getDoc(doc(db,"kitchens",d.cookId)); k = ks.exists()? ks.data():null; } catch {}
-    if (me) { try { const c = await getDoc(doc(db,"kitchens",d.cookId,"private","contact")); contact = c.exists()? c.data().contact:""; } catch {} }
-    const info = `<div class="orderprod"><img class="miniimg thumb" src="${esc(d.imageUrl||"images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div><h3>${esc(d.name)}</h3><p class="muted">${esc(k?.name||d.kitchenName||"مطبخ بيتي")}${(k?.area||d.area)?` · ${esc(k?.area||d.area)}`:""}</p></div></div><div class="row rule"><span class="qty">سعر الحصة</span><span class="price">${money(d.priceCents)}</span></div><p class="muted">${esc(d.description)}</p>${contact?`<p class="details">التواصل: <bdi>${esc(contact)}</bdi></p>`:""}`;
+    try { k = await getKitchen(d.cookId); } catch {}
+    if (me) { try { contact = await getContact(d.cookId); } catch {} }
+    const info = `<div class="orderprod"><img class="miniimg thumb" src="${esc(d.imageUrl||"images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div><h3>${esc(d.name)}</h3><p class="muted">${esc(k?.name||d.kitchenName||"مطبخ بيتي")}${(k?.area||d.area)?` · ${esc(k?.area||d.area)}`:""}</p><div class="badges">${badgesFor(d)}</div></div></div><div class="row rule"><span class="qty">سعر الحصة</span><span class="price">${money(d.priceCents)}</span></div><p class="muted">${esc(d.description)}</p>${contact?`<p class="details">التواصل: <bdi>${esc(contact)}</bdi></p>`:""}`;
     let buy;
     if (!me) buy = `<p class="empty">سجّل دخولك كمشتري عشان تطلب. <a href="#/login">دخول</a> · <a href="#/signup">حساب جديد</a></p>`;
     else if (prof?.role !== "buyer") buy = `<p class="empty">الطلب متاح من حساب المشتري بس.</p>`;
@@ -328,7 +317,7 @@ const VIEWS = {
       <label>الكمية<input name="qty" type="number" min="1" max="20" value="1" required></label>
       ${geoFields("o", {country:prof?.countryCode||DEFAULT_COUNTRY, gov:prof?.governorate||"", area:prof?.area||"", required:true})}
       <label>اسم الشارع والعمارة<input name="address" required minlength="4" maxlength="200" autocomplete="street-address" placeholder="مثال: ١٢ شارع فؤاد، الدور التالت"></label>
-      <label>رقم التواصل<input name="phone" type="tel" required minlength="8" maxlength="23" autocomplete="tel" dir="ltr" value="${esc(me.phoneNumber||"")}"></label>
+      <label>رقم التواصل<input name="phone" type="tel" required minlength="8" maxlength="23" autocomplete="tel" dir="ltr" value="${esc(prof?.phone||"")}"></label>
       <label>طريقة الدفع<select name="method"><option value="cod">نقدًا عند الاستلام</option><option value="card">بطاقة أونلاين (تجريبي)</option></select></label>
       <button class="button full" type="submit">تأكيد الطلب</button></form><p class="fine">الدفع الإلكتروني في وضع تجريبي: مفيش خصم حقيقي ومفيش بيانات بطاقة بتتخزن.</p>`;
     return pagehead("أكلة مميزة", d.name, "من مطبخ بيتي")+panel(info)+panel(`<h3>اطلب الأكلة</h3>${buy}`);
@@ -336,10 +325,9 @@ const VIEWS = {
 
   async order(id){
     if (!me) { location.hash = "#/login"; return ""; }
-    const s = await getDoc(doc(db,"orders",id));
-    if (!s.exists()) return pagehead("طلب","الطلب مش موجود","");
-    const o = s.data();
-    const isCook = o.cookId === me.uid, isBuyer = o.buyerId === me.uid;
+    const o = await getOrder(id);
+    if (!o) return pagehead("طلب","الطلب مش موجود","");
+    const isCook = o.cookId === me.id, isBuyer = o.buyerId === me.id;
     let actions = "";
     if (isCook && o.state === "placed") actions = `<div class="actions-row"><form data-action="cook-state" data-id="${id}"><input type="hidden" name="state" value="accepted"><button class="button smallbtn" type="submit">قبول الطلب</button></form><form data-action="cook-state" data-id="${id}"><input type="hidden" name="state" value="rejected"><button class="button ghost smallbtn" type="submit">رفض الطلب</button></form></div>`;
     if (isCook && o.state === "accepted") actions = `<div class="actions-row"><form data-action="cook-state" data-id="${id}"><input type="hidden" name="state" value="delivered"><button class="button smallbtn" type="submit">${o.method==="cod"?"تأكيد التسليم واستلام النقد":"تأكيد التسليم"}</button></form></div>`;
@@ -352,10 +340,9 @@ const VIEWS = {
 
   async pay(id){
     if (!me) { location.hash = "#/login"; return ""; }
-    const s = await getDoc(doc(db,"orders",id));
-    if (!s.exists()) return pagehead("دفع","الطلب مش موجود","");
-    const o = s.data();
-    if (o.buyerId !== me.uid) return pagehead("دفع","الطلب مش بتاعك","");
+    const o = await getOrder(id);
+    if (!o) return pagehead("دفع","الطلب مش موجود","");
+    if (o.buyerId !== me.id) return pagehead("دفع","الطلب مش بتاعك","");
     if (o.method !== "card" || o.state !== "payment_pending") { location.hash = `#/order/${id}`; return ""; }
     return pagehead("دفع تجريبي","الدفع بالبطاقة (تجريبي)","مفيش خصم حقيقي. البيانات مش بتتخزن ومش بتتبعت لأي جهة.")
       + panel(`<div class="kv"><span>الأكلة</span><b>${esc(o.dishName)}</b></div><div class="kv"><span>الإجمالي</span><b class="price">${money(o.totalCents)}</b></div>`)
@@ -370,19 +357,25 @@ const ACTIONS = {
   async signup(fd){
     const name = String(fd.get("name")||"").trim(), email = String(fd.get("email")||"").trim().toLowerCase(), password = String(fd.get("password")||""), role = String(fd.get("role")||"");
     if (name.length < 2 || !["cook","buyer"].includes(role) || password.length < 12) throw new Error("راجع الاسم وكلمة السر (١٢ حرف على الأقل).");
-    const cred = await createUserWithEmailAndPassword(auth, email, password);
-    await setDoc(doc(db,"profiles",cred.user.uid), {name, role, email, createdAt: serverTimestamp()});
+    const res = await signUpUser(email, password, name, role);
+    if (res.needsConfirm) {
+      notice = {type:"ok", text:"تم إنشاء الحساب. بعتنا رابط تأكيد على بريدك — افتحه الأول، وبعدها سجّل الدخول."};
+      location.hash = "#/login";
+      return;
+    }
+    me = {id: res.user.id, email: res.user.email || email};
+    prof = res.profile;
     notice = {type:"ok", text:"تم إنشاء الحساب."};
     location.hash = role === "cook" ? "#/cook" : "#/";
   },
   async login(fd){
-    const cred = await signInWithEmailAndPassword(auth, String(fd.get("email")||"").trim().toLowerCase(), String(fd.get("password")||""));
-    const ps = await getDoc(doc(db,"profiles",cred.user.uid));
+    const p = await signInUser(String(fd.get("email")||"").trim().toLowerCase(), String(fd.get("password")||""));
+    prof = p;
     notice = {type:"ok", text:"أهلًا بيك."};
-    location.hash = ps.exists() && ps.data().role === "cook" ? "#/cook" : "#/orders";
+    location.hash = p && p.role === "cook" ? "#/cook" : "#/orders";
   },
   async logout(){
-    await signOut(auth);
+    await signOutUser();
     notice = {type:"ok", text:"خرجت من الحساب."};
     location.hash = "#/";
   },
@@ -391,13 +384,7 @@ const ACTIONS = {
     const countryCode = String(fd.get("country")||"").trim(), governorate = String(fd.get("gov")||"").trim();
     if (name.length < 2) throw new Error("اكتب اسم المطبخ.");
     if (!countryCode || !governorate || area.length < 2) throw new Error("اختار البلد والمحافظة والمنطقة.");
-    await setDoc(doc(db,"kitchens",me.uid), {name, area, showContact, updatedAt: serverTimestamp()});
-    await setDoc(doc(db,"kitchens",me.uid,"private","contact"), {contact});
-    // الأكلات المعلنة بتاخد نفس المنطقة الجديدة، عشان الفلترة تفضل مظبوطة
-    try {
-      const ds = await getDocs(query(collection(db,"dishes"), where("cookId","==",me.uid), limit(300)));
-      await Promise.all(ds.docs.map(x => updateDoc(doc(db,"dishes",x.id), {area, kitchenName:name})));
-    } catch(e) {}
+    await saveKitchen({name, countryCode, governorate, area, contact, showContact});
     notice = {type:"ok", text:"تم حفظ ملف المطبخ."};
   },
   async "add-dish"(fd){
@@ -406,8 +393,7 @@ const ACTIONS = {
     if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) throw new Error("السعر لازم يكون بالجنيه، مثال 120 أو 120.50");
     const priceCents = Math.round(parseFloat(raw) * 100);
     if (priceCents < 100) throw new Error("أقل سعر جنيه واحد.");
-    const ks = await getDoc(doc(db,"kitchens",me.uid));
-    await addDoc(collection(db,"dishes"), {cookId: me.uid, name, description, priceCents, active: true, imageUrl, category, kitchenName: ks.exists()? ks.data().name : "", area: ks.exists()? ks.data().area : "", createdAt: serverTimestamp()});
+    await addDish({name, description, priceCents, category, imageUrl});
     notice = {type:"ok", text:"تم عرض الأكلة."};
   },
   async "update-dish"(fd, id){
@@ -416,23 +402,23 @@ const ACTIONS = {
     if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) throw new Error("السعر لازم يكون بالجنيه، مثال 120 أو 120.50");
     const priceCents = Math.round(parseFloat(raw) * 100);
     if (priceCents < 100) throw new Error("أقل سعر جنيه واحد.");
-    const s = await getDoc(doc(db,"dishes",id));
-    if (!s.exists()) throw new Error("الأكلة مش موجودة.");
-    if (s.data().cookId !== me.uid) throw new Error("ماتقدرش تعدّل أكلة مش بتاعتك.");
-    await updateDoc(doc(db,"dishes",id), {name, description, priceCents, category, imageUrl, updatedAt: serverTimestamp()});
+    const d = await getDish(id);
+    if (!d) throw new Error("الأكلة مش موجودة.");
+    if (d.cookId !== me.id) throw new Error("ماتقدرش تعدّل أكلة مش بتاعتك.");
+    await updateDish(id, {name, description, priceCents, category, imageUrl});
     notice = {type:"ok", text:"تم حفظ التعديل."};
     location.hash = "#/cook";
   },
   async "delete-dish"(fd, id){
-    const s = await getDoc(doc(db,"dishes",id));
-    if (!s.exists()) throw new Error("الأكلة مش موجودة.");
-    if (s.data().cookId !== me.uid) throw new Error("ماتقدرش تمسح أكلة مش بتاعتك.");
-    await deleteDoc(doc(db,"dishes",id));
+    const d = await getDish(id);
+    if (!d) throw new Error("الأكلة مش موجودة.");
+    if (d.cookId !== me.id) throw new Error("ماتقدرش تمسح أكلة مش بتاعتك.");
+    await deleteDish(id);
     notice = {type:"ok", text:"تم حذف الأكلة."};
     location.hash = "#/cook";
   },
   async "toggle-dish"(fd, id){
-    await updateDoc(doc(db,"dishes",id), {active: fd.get("active") === "1"});
+    await setDishActive(id, fd.get("active") === "1");
     notice = {type:"ok", text:"تم تحديث العرض."};
   },
   async "place-order"(fd, id){
@@ -445,28 +431,15 @@ const ACTIONS = {
     const address = `${area}، ${governorate}، ${country} — ${street}`;
     if (phone.replace(/\D/g,"").length < 8) throw new Error("راجع رقم التواصل.");
     if (!["cod","card"].includes(method)) throw new Error("اختار طريقة دفع.");
-    const ds = await getDoc(doc(db,"dishes",id));
-    if (!ds.exists() || !ds.data().active) throw new Error("الأكلة مش متاحة دلوقتي.");
-    const d = ds.data();
-    const ref = await addDoc(collection(db,"orders"), {
-      buyerId: me.uid, cookId: d.cookId, dishId: id, dishName: d.name,
-      unitCents: d.priceCents, qty, totalCents: d.priceCents * qty,
-      method, state: method === "cod" ? "placed" : "payment_pending",
-      payment: method === "cod" ? "due_on_delivery" : "sandbox_pending",
-      address, phone, createdAt: serverTimestamp()
-    });
+    const d = await getDish(id);
+    if (!d || !d.active) throw new Error("الأكلة مش متاحة دلوقتي.");
+    const orderId = await placeOrder({ dishId: id, qty, method, address, phone });
     notice = {type:"ok", text: method === "cod" ? "تم إرسال الطلب للمطبخ." : "الطلب محتاج إتمام الدفع التجريبي."};
-    location.hash = method === "cod" ? `#/order/${ref.id}` : `#/pay/${ref.id}`;
+    location.hash = method === "cod" ? `#/order/${orderId}` : `#/pay/${orderId}`;
   },
   async "cook-state"(fd, id){
     const target = String(fd.get("state"));
-    const s = await getDoc(doc(db,"orders",id));
-    if (!s.exists()) throw new Error("الطلب مش موجود.");
-    const o = s.data();
-    let payment = o.payment;
-    if (target === "rejected") payment = o.method === "cod" ? "not_collected" : "sandbox_released";
-    if (target === "delivered" && o.method === "cod") payment = "paid_on_delivery";
-    await updateDoc(doc(db,"orders",id), {state: target, payment, updatedAt: serverTimestamp()});
+    await cookSetState(id, target);
     notice = {type:"ok", text:"تم تحديث الطلب."};
   },
   async pay(fd, id){
@@ -475,7 +448,7 @@ const ACTIONS = {
     const ok = raw === "4242424242424242";
     const declined = raw === "4000000000000002";
     if (!ok && !declined) throw new Error("استخدم أرقام التجربة المكتوبة تحت الحقل.");
-    await updateDoc(doc(db,"orders",id), ok ? {state:"placed", payment:"sandbox_paid", updatedAt: serverTimestamp()} : {state:"payment_failed", payment:"sandbox_failed", updatedAt: serverTimestamp()});
+    await simulatePayment(id, ok);
     notice = ok ? {type:"ok", text:"الدفع التجريبي نجح، والطلب راح للمطبخ."} : {type:"err", text:"الدفع التجريبي اترفض. الطلب ما اتبعتش."};
     location.hash = `#/order/${id}`;
   }
@@ -493,7 +466,6 @@ async function render(){
   catch (e) { html = `<div class="msg err">${esc(msgFor(e))}</div>`; }
   view.innerHTML = (notice ? msgHtml(notice) : "") + html;
   notice = null;
-  if (USE_EMULATOR) bar.insertAdjacentHTML("beforeend", `<span class="badge rust">تجريبي محلي</span>`);
 }
 
 document.addEventListener("submit", async e => {
@@ -533,10 +505,10 @@ document.addEventListener("click", e => {
 });
 window.addEventListener("hashchange", render);
 if (READY) {
-  onAuthStateChanged(auth, async u => {
-    me = u;
+  onAuthChange(async u => {
+    me = u ? {id: u.id, email: u.email || ""} : null;
     prof = null;
-    if (u) { try { const p = await getDoc(doc(db,"profiles",u.uid)); prof = p.exists() ? p.data() : null; } catch {} }
+    if (u) { try { prof = await ensureProfile(u); } catch {} }
     await render();
   });
 } else { render(); }
