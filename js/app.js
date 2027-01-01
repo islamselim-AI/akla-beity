@@ -2,6 +2,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-
 import {getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, connectAuthEmulator} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, limit, getDocs, serverTimestamp, connectFirestoreEmulator} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import {FIREBASE_CONFIG, USE_EMULATOR, EMULATOR_PROJECT_ID, READY} from "./firebase-config.js";
+import {GEO} from "./geo-data.js";
 
 const money = c => `${new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format((c||0)/100)} ج.م.`;
 const esc = s => String(s??"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -9,31 +10,55 @@ const STATE = {placed:"في انتظار رد المطبخ", accepted:"المط�
 const PAY = {due_on_delivery:"الدفع عند الاستلام", paid_on_delivery:"تم تحصيل النقد عند الاستلام", not_collected:"مرفوض، مفيش تحصيل", sandbox_pending:"دفع إلكتروني (تجريبي)", sandbox_paid:"دفع إلكتروني تجريبي ناجح", sandbox_failed:"الدفع التجريبي ما تمّش", sandbox_released:"الدفع التجريبي أُلغي"};
 const TONE = {placed:"gold", accepted:"", rejected:"rust", delivered:"", payment_pending:"gold", payment_failed:"rust"};
 
-// ===== فلترة البحث: المنطقة + التكلفة + الأكلة/التصنيف =====
-const FILTERS = {q:"", area:"", cat:"", band:""};
+// ===== فلترة البحث: البلد ← المحافظة ← المنطقة + السعر + الأكلة/التصنيف =====
+const FILTERS = {q:"", country:"EG", gov:"", area:"", cat:"", pmin:"", pmax:""};
 let MARKET = null;
-const BANDS = [
-  {id:"",     label:"أي تكلفة",       min:0,     max:Infinity},
-  {id:"low",  label:"حتى ١٠٠",      min:0,     max:10000},
-  {id:"mid",  label:"من ١٠٠ لـ ٢٠٠",   min:10000, max:20000},
-  {id:"high", label:"أكثر من ٢٠٠",  min:20000, max:Infinity}
-];
 const CATEGORIES = ["مشويات","محشي وورق عنب","أكل بيتي","حلويات","فطائر ومعجنات","مقبلات وسلطات","مشروبات"];
 const norm = s => String(s||"").toLowerCase()
   .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
   .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
   .replace(/\s+/g," ").trim();
-const hasFilters = () => !!(FILTERS.q || FILTERS.area || FILTERS.cat || FILTERS.band);
-const bandOf = id => BANDS.find(b => b.id === id) || BANDS[0];
+const hasFilters = () => !!(FILTERS.q || FILTERS.gov || FILTERS.area || FILTERS.cat || FILTERS.pmin !== "" || FILTERS.pmax !== "");
+
+// ===== البيانات الجغرافية: بلد ← محافظة ← منطقة (من js/geo-data.js) =====
+const COUNTRY_BY_CODE = new Map(GEO.map(c => [c[0], c]));
+const DEFAULT_COUNTRY = "EG";
+const countryOf = code => COUNTRY_BY_CODE.get(code) || COUNTRY_BY_CODE.get(DEFAULT_COUNTRY);
+const govsOf = code => (countryOf(code) || [])[4] || [];
+const areasOf = (code, gov) => {
+  const g = govsOf(code).find(x => norm(x[0]) === norm(gov));
+  return g ? g[1] : [];
+};
+// فهرس اسم المنطقة ← البلد والمحافظة، عشان الأكلات القديمة اللي فيها اسم المنطقة بس تتقرأ صح
+const GEO_INDEX = (() => {
+  const m = new Map();
+  for (const c of GEO) for (const g of c[4]) for (const a of g[1]) {
+    const k = norm(a);
+    if (!m.has(k)) m.set(k, {c:c[0], g:g[0]});
+  }
+  return m;
+})();
+function dishGeo(d){
+  if (d.countryCode && d.governorate) return {c:d.countryCode, g:d.governorate};
+  return GEO_INDEX.get(norm(d.area||"")) || {c:"", g:""};
+}
+const priceNum = v => { const t = String(v ?? "").replace(/[^0-9.]/g,""); if (!t) return null; const n = Number(t); return Number.isFinite(n) ? n : null; };
 
 function matchDish(d){
-  const b = bandOf(FILTERS.band);
-  if (FILTERS.band) { const p = Number(d.priceCents||0); if (p < b.min || p >= b.max) return false; }
+  const p = Number(d.priceCents||0);
+  const min = priceNum(FILTERS.pmin), max = priceNum(FILTERS.pmax);
+  if (min !== null && p < min * 100) return false;
+  if (max !== null && p > max * 100) return false;
+  if (FILTERS.country || FILTERS.gov) {
+    const dg = dishGeo(d);
+    if (FILTERS.country && dg.c !== FILTERS.country) return false;
+    if (FILTERS.gov && (!dg.g || norm(dg.g) !== norm(FILTERS.gov))) return false;
+  }
   if (FILTERS.area && norm(d.area||"") !== norm(FILTERS.area)) return false;
   if (FILTERS.cat && norm(d.category||"") !== norm(FILTERS.cat)) return false;
   if (FILTERS.q) {
     const q = norm(FILTERS.q);
-    const hay = [d.name, d.description, d.kitchenName, d.area, d.category].map(norm).join(" ");
+    const hay = [d.name, d.kitchenName, d.area, d.description, d.category].map(norm).join(" ");
     if (!hay.includes(q)) return false;
   }
   return true;
@@ -42,8 +67,6 @@ const fpill = (label, on, attrs) => `<button type="button" class="pill${on?" sel
 const catOptions = () => ['<option value="">بدون تصنيف</option>'].concat(CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`)).join("");
 
 // ===== قوائم المناطق والتصنيفات: بتتقرأ من Firestore (areas / categories) مع بديل محلي لو القراءة فشلت =====
-const DEFAULT_AREAS = ["سموحة","سيدي جابر","العجمي","محرم بك","كليوباترا","سان ستيفانو","المندرة"];
-let AREAS = DEFAULT_AREAS.slice();
 let CATS = CATEGORIES.slice();
 let listsLoaded = false;
 async function loadLists(){
@@ -53,7 +76,11 @@ async function loadLists(){
     const [a, c] = await Promise.all([getDocs(collection(db,"areas")), getDocs(collection(db,"categories"))]);
     const aa = a.docs.map(d=>(d.data().nameAr||"").trim()).filter(Boolean).sort((x,y)=>x.localeCompare(y,"ar"));
     const cc = c.docs.map(d=>({n:(d.data().nameAr||"").trim(), s:Number(d.data().sortOrder)||99})).filter(x=>x.n).sort((x,y)=>x.s-y.s).map(x=>x.n);
-    if (aa.length) AREAS = aa;
+    // مناطق Firestore القديمة بتتضاف لمناطق الإسكندرية، عشان الأكلات والمطابخ اللي عليها تفضل قابلة للفلترة
+    if (aa.length) {
+      const alex = govsOf("EG").find(g => g[0] === "الإسكندرية");
+      aa.forEach(n => { if (alex && !alex[1].some(x => norm(x) === norm(n))) alex[1].push(n); });
+    }
     if (cc.length) CATS = cc;
   } catch(e) { /* الفشل مش بيوقف الموقع: بنكمل بالقوايم الافتراضية */ }
 }
@@ -63,33 +90,92 @@ function resultsHtml(items){
   const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
   const note = list.length === items.length ? `${list.length} أكلة متاحة` : `${list.length} من ${items.length} أكلة`;
   const empty = items.length
-    ? `<p class="empty">مفيش نتائج للفلاتر دي. جرّب منطقة تانية أو امسح الفلاتر.</p>`
+    ? `<p class="empty">مفيش نتائج للفلاتر دي. جرّب بلد أو محافظة أو منطقة تانية، أو امسح الفلاتر.</p>`
     : `<p class="empty">مفيش أكلات معروضة لسه.${prof?.role==="cook"?` <a href="#/cook">اعرض أكلاتك.</a>`:""}</p>`;
   return `<section><div class="section-head"><h2>أكلات مميزة</h2><span class="leaf-note market-note"><span class="leaf-dot" aria-hidden="true"></span>${esc(note)}</span></div>${list.length?`<div class="cards">${cards}</div>`:panel(empty)}</section>`;
 }
 
-function filtersBar(items){
-  const areas = AREAS.slice();
+function filtersBar(){
+  const c = countryOf(FILTERS.country);
   const cats = CATS.slice();
-  const areaOpts = ['<option value="">كل المناطق</option>'].concat(areas.map(a=>`<option value="${esc(a)}"${norm(FILTERS.area)===norm(a)?" selected":""}>${esc(a)}</option>`)).join("");
-  const bandRow = `<div class="filtergroup"><span class="filterlabel">التكلفة (مدى سعري، بالجنيه)</span><div class="search">${BANDS.map(b=>fpill(b.label, FILTERS.band===b.id, `data-band="${b.id}"`)).join("")}</div></div>`;
-  const catRow = cats.length ? `<div class="filtergroup"><span class="filterlabel">التصنيف</span><div class="search">${fpill("كل التصنيفات", !FILTERS.cat, 'data-cat=""')}${cats.map(c=>fpill(c, norm(FILTERS.cat)===norm(c), `data-cat="${esc(c)}"`)).join("")}</div></div>` : "";
+  const countryOpts = GEO.map(x=>`<option value="${x[0]}"${x[0]===FILTERS.country?" selected":""}>${esc(x[1])}</option>`).join("");
+  const govOpts = ['<option value="">كل المحافظات</option>'].concat(govsOf(FILTERS.country).map(g=>`<option value="${esc(g[0])}"${norm(FILTERS.gov)===norm(g[0])?" selected":""}>${esc(g[0])}</option>`)).join("");
+  const areaList = FILTERS.gov ? areasOf(FILTERS.country, FILTERS.gov) : [];
+  const areaOpts = FILTERS.gov
+    ? ['<option value="">كل المناطق</option>'].concat(areaList.map(a=>`<option value="${esc(a)}"${norm(FILTERS.area)===norm(a)?" selected":""}>${esc(a)}</option>`)).join("")
+    : `<option value="">اختار ${esc(c[2]||"المحافظة")} الأول</option>`;
+  const catRow = cats.length ? `<div class="filtergroup"><span class="filterlabel">التصنيف</span><div class="search">${fpill("كل التصنيفات", !FILTERS.cat, 'data-cat=""')}${cats.map(x=>fpill(x, norm(FILTERS.cat)===norm(x), `data-cat="${esc(x)}"`)).join("")}</div></div>` : "";
   return `<section class="filters" id="filters" aria-label="فلترة الأكلات">
     <div class="filterhead"><span class="step" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6 21 21"/></svg></span><h3>فلتر الأكلات</h3></div>
-    <div class="filtergrid">
-      <label class="filterfield">اسم الأكلة أو المطبخ<input id="f-q" type="search" value="${esc(FILTERS.q)}" placeholder="مثال: محشي، كباب، أم علي" maxlength="60" autocomplete="off"></label>
-      <label class="filterfield">المنطقة<select id="f-area">${areaOpts}</select></label>
+    <div class="filtergrid geo3">
+      <label class="filterfield">البلد<select id="f-country">${countryOpts}</select></label>
+      <label class="filterfield">${esc(c[2]||"المحافظة")}<select id="f-gov">${govOpts}</select></label>
+      <label class="filterfield">${esc(c[3]||"المنطقة")}<select id="f-area"${FILTERS.gov?"":" disabled"}>${areaOpts}</select></label>
     </div>
-    ${bandRow}${catRow}
+    <div class="filtergrid">
+      <label class="filterfield">اسم الأكلة أو الشيف<input id="f-q" type="search" value="${esc(FILTERS.q)}" placeholder="مثال: محشي، كباب، أم علي" maxlength="60" autocomplete="off"></label>
+      <div class="filtergroup pricepair"><span class="filterlabel">السعر بالجنيه (من / إلى)</span><div class="priceinputs">
+        <input id="f-pmin" type="number" inputmode="decimal" min="0" max="99999" step="5" placeholder="من" value="${esc(FILTERS.pmin)}" aria-label="أقل سعر">
+        <input id="f-pmax" type="number" inputmode="decimal" min="0" max="99999" step="5" placeholder="إلى" value="${esc(FILTERS.pmax)}" aria-label="أعلى سعر">
+      </div></div>
+    </div>
+    ${catRow}
     <div class="filterfoot"><button class="button ghost smallbtn" type="button" data-clear-filters ${hasFilters()?"":"hidden"}>امسح الفلاتر</button></div>
   </section>`;
+}
+
+// بنعيد بناء شريط الفلتر لما البلد أو المحافظة تتغير (خيارات المستويات اللي تحتها بتتغير)
+function rerenderFilters(){
+  const el = document.getElementById("filters");
+  if (el) el.outerHTML = filtersBar();
+}
+
+// ===== نفس القايمة الثلاثية في النماذج (ملف الشيف وعنوان المشتري) =====
+function geoFields(prefix, o){
+  const code = COUNTRY_BY_CODE.has(o.country) ? o.country : DEFAULT_COUNTRY;
+  const c = countryOf(code);
+  const govs = govsOf(code);
+  const areas = o.gov ? areasOf(code, o.gov) : [];
+  const req = o.required ? " required" : "";
+  const countryOpts = GEO.map(x=>`<option value="${x[0]}"${x[0]===code?" selected":""}>${esc(x[1])}</option>`).join("");
+  const govOpts = ['<option value="">اختار '+(c[2]||"المحافظة")+'</option>'].concat(govs.map(g=>`<option value="${esc(g[0])}"${norm(o.gov||"")===norm(g[0])?" selected":""}>${esc(g[0])}</option>`)).join("");
+  const extra = (o.area && o.gov && !areas.some(a=>norm(a)===norm(o.area))) ? `<option value="${esc(o.area)}" selected>${esc(o.area)}</option>` : "";
+  const areaOpts = ['<option value="">اختار '+(c[3]||"المنطقة")+'</option>'].concat(areas.map(a=>`<option value="${esc(a)}"${norm(o.area||"")===norm(a)?" selected":""}>${esc(a)}</option>`)).join("") + extra;
+  return `<label>البلد<select name="country" id="${prefix}-country">${countryOpts}</select></label>
+      <label>${esc(c[2]||"المحافظة")}<select name="gov" id="${prefix}-gov"${req}>${govOpts}</select></label>
+      <label>${esc(c[3]||"المنطقة")}<select name="area" id="${prefix}-area"${req}>${areaOpts}</select></label>`;
+}
+
+// بيتنادى لما البلد يتغير في أي نموذج: بيعيد بناء المحافظات والمناطق
+function cascadeCountry(prefix){
+  const cs = document.getElementById(prefix+"-country");
+  const gs = document.getElementById(prefix+"-gov");
+  const as = document.getElementById(prefix+"-area");
+  if (!cs || !gs || !as) return;
+  const c = countryOf(cs.value);
+  const keepGov = govsOf(cs.value).some(g=>norm(g[0])===norm(gs.value)) ? gs.value : "";
+  gs.innerHTML = ['<option value="">اختار '+(c[2]||"المحافظة")+'</option>'].concat(govsOf(cs.value).map(g=>`<option value="${esc(g[0])}"${norm(g[0])===norm(keepGov)?" selected":""}>${esc(g[0])}</option>`)).join("");
+  cascadeGov(prefix);
+  const gl = gs.closest("label"), al = as.closest("label");
+  if (gl && gl.firstChild) gl.firstChild.textContent = c[2]||"المحافظة";
+  if (al && al.firstChild) al.firstChild.textContent = c[3]||"المنطقة";
+}
+// بيتنادى لما المحافظة تتغير: بيعيد بناء المناطق
+function cascadeGov(prefix){
+  const cs = document.getElementById(prefix+"-country");
+  const gs = document.getElementById(prefix+"-gov");
+  const as = document.getElementById(prefix+"-area");
+  if (!cs || !gs || !as) return;
+  const c = countryOf(cs.value);
+  const list = gs.value ? areasOf(cs.value, gs.value) : [];
+  as.innerHTML = ['<option value="">'+(gs.value?"كل المناطق":"اختار "+(c[2]||"المحافظة")+" الأول")+'</option>'].concat(list.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`)).join("");
+  as.disabled = !gs.value;
 }
 
 function refreshMarket(){
   const box = document.getElementById("market-results");
   if (!box || !MARKET) return;
   box.innerHTML = resultsHtml(MARKET);
-  document.querySelectorAll("[data-band]").forEach(b => b.classList.toggle("selected", (b.dataset.band||"") === FILTERS.band));
   document.querySelectorAll("[data-cat]").forEach(b => b.classList.toggle("selected", norm(b.dataset.cat||"") === norm(FILTERS.cat)));
   const clr = document.querySelector("[data-clear-filters]");
   if (clr) clr.hidden = !hasFilters();
@@ -178,7 +264,7 @@ const VIEWS = {
     const orders = (await getDocs(query(collection(db,"orders"), where("cookId","==",me.uid), limit(50)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     const profileForm = `<form class="form" data-action="save-kitchen">
       <label>اسم المطبخ<input name="name" required minlength="2" maxlength="70" value="${esc(k?.name||"")}"></label>
-      <label>المنطقة<select name="area" required><option value="">اختار المنطقة</option>${(k?.area && !AREAS.includes(k.area) ? `<option value="${esc(k.area)}" selected>${esc(k.area)}</option>` : "")}${AREAS.map(a=>`<option value="${esc(a)}"${k?.area===a?" selected":""}>${esc(a)}</option>`).join("")}</select></label>
+      ${geoFields("k", {country:k?.countryCode, gov:k?.governorate, area:k?.area, required:true})}
       <label>وسيلة التواصل (واتساب/تليفون)<input name="contact" maxlength="90" value="${esc(contact)}" dir="ltr"></label>
       <label class="inline"><input type="checkbox" name="showContact" value="yes" ${k?.showContact?"checked":""}> شاركها مع المشترين المسجلين</label>
       <button class="button" type="submit">${k?"حفظ التعديل":"احفظ ملف المطبخ"}</button></form>`;
@@ -240,7 +326,8 @@ const VIEWS = {
     else if (prof?.role !== "buyer") buy = `<p class="empty">الطلب متاح من حساب المشتري بس.</p>`;
     else buy = `<form class="form" data-action="place-order" data-id="${id}">
       <label>الكمية<input name="qty" type="number" min="1" max="20" value="1" required></label>
-      <label>عنوان التوصيل<input name="address" required minlength="8" maxlength="240" autocomplete="street-address"></label>
+      ${geoFields("o", {country:prof?.countryCode||DEFAULT_COUNTRY, gov:prof?.governorate||"", area:prof?.area||"", required:true})}
+      <label>اسم الشارع والعمارة<input name="address" required minlength="4" maxlength="200" autocomplete="street-address" placeholder="مثال: ١٢ شارع فؤاد، الدور التالت"></label>
       <label>رقم التواصل<input name="phone" type="tel" required minlength="8" maxlength="23" autocomplete="tel" dir="ltr" value="${esc(me.phoneNumber||"")}"></label>
       <label>طريقة الدفع<select name="method"><option value="cod">نقدًا عند الاستلام</option><option value="card">بطاقة أونلاين (تجريبي)</option></select></label>
       <button class="button full" type="submit">تأكيد الطلب</button></form><p class="fine">الدفع الإلكتروني في وضع تجريبي: مفيش خصم حقيقي ومفيش بيانات بطاقة بتتخزن.</p>`;
@@ -301,9 +388,17 @@ const ACTIONS = {
   },
   async "save-kitchen"(fd){
     const name = String(fd.get("name")||"").trim(), area = String(fd.get("area")||"").trim(), contact = String(fd.get("contact")||"").trim(), showContact = fd.get("showContact") === "yes";
-    if (name.length < 2 || area.length < 2) throw new Error("اكتب اسم المطبخ والمنطقة.");
-    await setDoc(doc(db,"kitchens",me.uid), {name, area, showContact, updatedAt: serverTimestamp()});
+    const countryCode = String(fd.get("country")||"").trim(), governorate = String(fd.get("gov")||"").trim();
+    if (name.length < 2) throw new Error("اكتب اسم المطبخ.");
+    if (!countryCode || !governorate || area.length < 2) throw new Error("اختار البلد والمحافظة والمنطقة.");
+    const country = (countryOf(countryCode)||[])[1] || "";
+    await setDoc(doc(db,"kitchens",me.uid), {name, area, countryCode, governorate, country, showContact, updatedAt: serverTimestamp()});
     await setDoc(doc(db,"kitchens",me.uid,"private","contact"), {contact});
+    // الأكلات المعلنة بتاخد نفس المنطقة الجديدة، عشان الفلترة تفضل مظبوطة
+    try {
+      const ds = await getDocs(query(collection(db,"dishes"), where("cookId","==",me.uid), limit(300)));
+      await Promise.all(ds.docs.map(x => updateDoc(doc(db,"dishes",x.id), {area, countryCode, governorate, kitchenName:name})));
+    } catch(e) {}
     notice = {type:"ok", text:"تم حفظ ملف المطبخ."};
   },
   async "add-dish"(fd){
@@ -313,7 +408,8 @@ const ACTIONS = {
     const priceCents = Math.round(parseFloat(raw) * 100);
     if (priceCents < 100) throw new Error("أقل سعر جنيه واحد.");
     const ks = await getDoc(doc(db,"kitchens",me.uid));
-    await addDoc(collection(db,"dishes"), {cookId: me.uid, name, description, priceCents, active: true, imageUrl, category, kitchenName: ks.exists()? ks.data().name : "", area: ks.exists()? ks.data().area : "", createdAt: serverTimestamp()});
+    const kd = ks.exists() ? ks.data() : {};
+    await addDoc(collection(db,"dishes"), {cookId: me.uid, name, description, priceCents, active: true, imageUrl, category, kitchenName: kd.name||"", area: kd.area||"", countryCode: kd.countryCode||"", governorate: kd.governorate||"", createdAt: serverTimestamp()});
     notice = {type:"ok", text:"تم عرض الأكلة."};
   },
   async "update-dish"(fd, id){
@@ -342,9 +438,13 @@ const ACTIONS = {
     notice = {type:"ok", text:"تم تحديث العرض."};
   },
   async "place-order"(fd, id){
-    const qty = Number(fd.get("qty")), method = String(fd.get("method")), address = String(fd.get("address")||"").trim(), phone = String(fd.get("phone")||"").trim();
+    const qty = Number(fd.get("qty")), method = String(fd.get("method")), street = String(fd.get("address")||"").trim(), phone = String(fd.get("phone")||"").trim();
+    const countryCode = String(fd.get("country")||"").trim(), governorate = String(fd.get("gov")||"").trim(), area = String(fd.get("area")||"").trim();
     if (!Number.isInteger(qty) || qty < 1 || qty > 20) throw new Error("راجع الكمية (١ إلى ٢٠).");
-    if (address.length < 8) throw new Error("اكتب عنوان توصيل واضح.");
+    if (!countryCode || !governorate || !area) throw new Error("اختار البلد والمحافظة والمنطقة.");
+    if (street.length < 4) throw new Error("اكتب اسم الشارع والعمارة.");
+    const country = (countryOf(countryCode)||[])[1] || "";
+    const address = `${area}، ${governorate}، ${country} — ${street}`;
     if (phone.replace(/\D/g,"").length < 8) throw new Error("راجع رقم التواصل.");
     if (!["cod","card"].includes(method)) throw new Error("اختار طريقة دفع.");
     const ds = await getDoc(doc(db,"dishes",id));
@@ -355,7 +455,7 @@ const ACTIONS = {
       unitCents: d.priceCents, qty, totalCents: d.priceCents * qty,
       method, state: method === "cod" ? "placed" : "payment_pending",
       payment: method === "cod" ? "due_on_delivery" : "sandbox_pending",
-      address, phone, createdAt: serverTimestamp()
+      address, addressCountry: country, addressCountryCode: countryCode, addressGov: governorate, addressArea: area, addressStreet: street, phone, createdAt: serverTimestamp()
     });
     notice = {type:"ok", text: method === "cod" ? "تم إرسال الطلب للمطبخ." : "الطلب محتاج إتمام الدفع التجريبي."};
     location.hash = method === "cod" ? `#/order/${ref.id}` : `#/pay/${ref.id}`;
@@ -411,20 +511,25 @@ document.addEventListener("submit", async e => {
 });
 
 document.addEventListener("input", e => {
-  if (e.target && e.target.id === "f-q") { FILTERS.q = e.target.value; refreshMarket(); }
+  const t = e.target; if (!t) return;
+  if (t.id === "f-q") { FILTERS.q = t.value; refreshMarket(); }
+  else if (t.id === "f-pmin") { FILTERS.pmin = t.value; refreshMarket(); }
+  else if (t.id === "f-pmax") { FILTERS.pmax = t.value; refreshMarket(); }
 });
 document.addEventListener("change", e => {
-  if (e.target && e.target.id === "f-area") { FILTERS.area = e.target.value; refreshMarket(); }
+  const t = e.target; if (!t || !t.id) return;
+  if (t.id === "f-country") { FILTERS.country = t.value; FILTERS.gov = ""; FILTERS.area = ""; rerenderFilters(); refreshMarket(); return; }
+  if (t.id === "f-gov") { FILTERS.gov = t.value; FILTERS.area = ""; rerenderFilters(); refreshMarket(); return; }
+  if (t.id === "f-area") { FILTERS.area = t.value; refreshMarket(); return; }
+  if (t.id.endsWith("-country")) { cascadeCountry(t.id.slice(0, -8)); return; }
+  if (t.id.endsWith("-gov")) { cascadeGov(t.id.slice(0, -4)); return; }
 });
 document.addEventListener("click", e => {
-  const band = e.target.closest("[data-band]");
-  if (band) { FILTERS.band = band.dataset.band || ""; refreshMarket(); return; }
   const cat = e.target.closest("[data-cat]");
   if (cat) { FILTERS.cat = cat.dataset.cat || ""; refreshMarket(); return; }
   if (e.target.closest("[data-clear-filters]")) {
-    FILTERS.q = ""; FILTERS.area = ""; FILTERS.cat = ""; FILTERS.band = "";
-    const q = document.getElementById("f-q"); if (q) q.value = "";
-    const a = document.getElementById("f-area"); if (a) a.value = "";
+    FILTERS.q = ""; FILTERS.country = DEFAULT_COUNTRY; FILTERS.gov = ""; FILTERS.area = ""; FILTERS.cat = ""; FILTERS.pmin = ""; FILTERS.pmax = "";
+    rerenderFilters();
     refreshMarket();
   }
 });
