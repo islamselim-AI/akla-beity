@@ -72,6 +72,15 @@ export async function listCategories(){
   return (data || []).map(r => (r.name_ar || "").trim()).filter(Boolean);
 }
 
+/* ===================== العملات ===================== */
+export const CURRENCY_SYMBOLS = {};
+export async function listCurrencies(){
+  const { data, error } = await sb.from("country_currency").select("country_code,currency,symbol");
+  if (error) return CURRENCY_SYMBOLS;
+  (data || []).forEach(r => { CURRENCY_SYMBOLS[r.country_code] = r.symbol; });
+  return CURRENCY_SYMBOLS;
+}
+
 /* ===================== السوق ===================== */
 const rowToDish = r => ({
   id: r.id, cookId: r.cook_id, name: r.name, description: r.description,
@@ -79,6 +88,7 @@ const rowToDish = r => ({
   category: r.category_name || "", kitchenName: r.kitchen_name || "",
   area: r.area_name || "", countryCode: r.country_code || "", governorate: r.governorate || "",
   licenseStatus: r.license_status || "unlicensed", isDemo: !!(r.dish_is_demo || r.cook_is_demo),
+  currency: r.currency || "EGP", currencySymbol: r.currency_symbol || "ج.م",
   createdAt: r.created_at, updatedAt: r.updated_at
 });
 const newest = (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
@@ -108,13 +118,14 @@ export async function listDishesByCook(uid){
 /* ===================== المطبخ ===================== */
 export async function getKitchen(uid){
   const { data, error } = await sb.from("cook")
-    .select("user_id,kitchen_name,show_contact,country_code,governorate,area_name,license_status,is_demo,updated_at")
+    .select("user_id,kitchen_name,show_contact,country_code,governorate,area_name,license_status,is_demo,currency,updated_at")
     .eq("user_id", uid).maybeSingle();
   fail(error);
   if (!data) return null;
   return { name: data.kitchen_name, showContact: !!data.show_contact,
            countryCode: data.country_code || "", governorate: data.governorate || "", area: data.area_name || "",
-           licenseStatus: data.license_status || "unlicensed", isDemo: !!data.is_demo };
+           licenseStatus: data.license_status || "unlicensed", isDemo: !!data.is_demo,
+           currency: data.currency || "EGP", currencySymbol: CURRENCY_SYMBOLS[data.country_code] || "ج.م" };
 }
 
 export async function getContact(cookId){
@@ -170,7 +181,8 @@ const rowToOrder = r => ({
   unitCents: Number(r.unit_cents || 0), totalCents: Number(r.total_cents || 0),
   method: r.method, state: r.state, payment: r.payment,
   buyerId: r.buyer_id, cookId: r.cook_id, buyerName: r.buyer_name, cookName: r.cook_name,
-  address: r.address, phone: r.phone, createdAt: r.created_at
+  address: r.address, phone: r.phone, createdAt: r.created_at,
+  currency: r.currency || "EGP", currencySymbol: r.currency_symbol || "ج.م"
 });
 
 export async function listOrdersByCook(uid){

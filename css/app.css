@@ -46,3 +46,5 @@
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .badge.license{background:#e8f4ea;border-color:#b7dcc1;color:#1c6b39}
 .badge.demo{background:var(--sweet-light);border-color:var(--sweet-gold);color:var(--ink);border-style:dashed}
+
+.badge.unlicensed{background:#eef0ef;border-color:#cdd4d1;color:#5c6662}
