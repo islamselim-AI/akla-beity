@@ -1,0 +1,44 @@
+.authbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logo{color:inherit;text-decoration:none}
+.form label{display:block;margin-top:9px;font-size:14px;font-weight:800}
+.form input,.form select,.form textarea{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:600 16px/1.5 'Noto Sans Arabic',Arial,sans-serif;background:#fff;color:var(--ink)}
+.form textarea{min-height:88px;resize:vertical}
+.form .inline{display:flex;gap:8px;align-items:center;font-weight:800;margin-top:10px}
+.form .inline input{width:auto;margin:0}
+.form .button{margin-top:12px}
+.msg{border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:800}
+.msg.err{background:#fdece7;color:#8a2a08;border:1px solid #f0c3b2}
+.msg.ok{background:#eef2df;color:#4c5a25;border:1px solid #cfd6a9}
+.badge{display:inline-block;font-size:13px;font-weight:900;border-radius:30px;padding:3px 10px;border:1px solid var(--vine-line);background:var(--vine-wash);color:var(--vine-green);white-space:nowrap}
+.badge.rust{background:var(--pale-rust);border-color:var(--line);color:var(--strong-rust)}
+.badge.gold{background:var(--sweet-light);border-color:var(--sweet-gold);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:750px){.grid2{grid-template-columns:1fr}}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.kv:first-child{border-top:0}
+.empty{color:var(--muted);padding:14px 0;margin:0}
+.thumb{width:100%;height:150px;object-fit:cover;border-radius:12px;background:var(--sweet-light);display:block}
+.miniimg{width:70px;height:60px}
+.actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mono{font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:10px}
+
+/* ===== فلترة البحث (المنطقة / التكلفة / الأكلة والتصنيف) ===== */
+.filters{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:13px 16px;margin:14px 0 2px}
+.filterhead{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.filterhead h3{font-size:20px}
+.filtergrid{display:grid;grid-template-columns:1.5fr 1fr;gap:11px}
+.filtergrid.geo3{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:11px}
+.pricepair{display:block;margin-top:0}
+.priceinputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.priceinputs input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:600 16px/1.5 'Noto Sans Arabic',Arial,sans-serif;background:#fff;color:var(--ink);text-align:center}
+.filterfield select:disabled{background:#f4f2ec;color:var(--muted)}
+.filterfield{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+.filterfield input,.filterfield select{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:600 16px/1.5 'Noto Sans Arabic',Arial,sans-serif;background:#fff;color:var(--ink)}
+.filtergroup{margin-top:11px}
+.filterlabel{display:block;font-size:14px;font-weight:800;margin-bottom:5px;color:var(--muted)}
+.filters .search{gap:8px}
+.filters .search .pill{cursor:pointer;font:800 14px/1.5 'Noto Sans Arabic',Arial,sans-serif}
+.filterfoot{margin-top:11px}
+.filterfoot [hidden]{display:none}
+@media(max-width:750px){.filtergrid,.filtergrid.geo3{grid-template-columns:1fr}.filters{padding:11px 12px;border-radius:16px}.filterhead h3{font-size:18px}.priceinputs{gap:6px}}
