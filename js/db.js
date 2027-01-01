@@ -74,10 +74,14 @@ export async function listCategories(){
 
 /* ===================== العملات ===================== */
 export const CURRENCY_SYMBOLS = {};
+export const CURRENCY_EXPONENTS = {};
 export async function listCurrencies(){
-  const { data, error } = await sb.from("country_currency").select("country_code,currency,symbol");
+  const { data, error } = await sb.from("country_currency").select("country_code,currency,symbol,exponent");
   if (error) return CURRENCY_SYMBOLS;
-  (data || []).forEach(r => { CURRENCY_SYMBOLS[r.country_code] = r.symbol; });
+  (data || []).forEach(r => {
+    CURRENCY_SYMBOLS[r.country_code] = r.symbol;
+    CURRENCY_EXPONENTS[r.country_code] = Number(r.exponent ?? 2);
+  });
   return CURRENCY_SYMBOLS;
 }
 
@@ -89,6 +93,7 @@ const rowToDish = r => ({
   area: r.area_name || "", countryCode: r.country_code || "", governorate: r.governorate || "",
   licenseStatus: r.license_status || "unlicensed", isDemo: !!(r.dish_is_demo || r.cook_is_demo),
   currency: r.currency || "EGP", currencySymbol: r.currency_symbol || "ج.م",
+  currencyExponent: Number(r.currency_exponent ?? 2),
   createdAt: r.created_at, updatedAt: r.updated_at
 });
 const newest = (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
@@ -125,7 +130,8 @@ export async function getKitchen(uid){
   return { name: data.kitchen_name, showContact: !!data.show_contact,
            countryCode: data.country_code || "", governorate: data.governorate || "", area: data.area_name || "",
            licenseStatus: data.license_status || "unlicensed", isDemo: !!data.is_demo,
-           currency: data.currency || "EGP", currencySymbol: CURRENCY_SYMBOLS[data.country_code] || "ج.م" };
+           currency: data.currency || "EGP", currencySymbol: CURRENCY_SYMBOLS[data.country_code] || "ج.م",
+           currencyExponent: CURRENCY_EXPONENTS[data.country_code] ?? 2 };
 }
 
 export async function getContact(cookId){
@@ -182,7 +188,8 @@ const rowToOrder = r => ({
   method: r.method, state: r.state, payment: r.payment,
   buyerId: r.buyer_id, cookId: r.cook_id, buyerName: r.buyer_name, cookName: r.cook_name,
   address: r.address, phone: r.phone, createdAt: r.created_at,
-  currency: r.currency || "EGP", currencySymbol: r.currency_symbol || "ج.م"
+  currency: r.currency || "EGP", currencySymbol: r.currency_symbol || "ج.م",
+  currencyExponent: Number(r.currency_exponent ?? 2)
 });
 
 export async function listOrdersByCook(uid){

@@ -1,7 +1,11 @@
-import {READY, onAuthChange, signUpUser, ensureProfile, listCurrencies, CURRENCY_SYMBOLS, signInUser, signOutUser, getProfile, listAreas, listCategories, listMarket, getKitchen, getContact, saveKitchen, listDishesByCook, getDish, addDish, updateDish, setDishActive, deleteDish, listOrdersByCook, listOrdersByBuyer, getOrder, placeOrder, cookSetState, simulatePayment} from "./db.js";
+import {READY, onAuthChange, signUpUser, ensureProfile, listCurrencies, CURRENCY_SYMBOLS, CURRENCY_EXPONENTS, signInUser, signOutUser, getProfile, listAreas, listCategories, listMarket, getKitchen, getContact, saveKitchen, listDishesByCook, getDish, addDish, updateDish, setDishActive, deleteDish, listOrdersByCook, listOrdersByBuyer, getOrder, placeOrder, cookSetState, simulatePayment} from "./db.js";
 import {GEO} from "./geo-data.js";
 
-const money = (c, sym) => `${new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format((c||0)/100)} ${sym || "ج.م."}`;
+const expOf = code => Number(CURRENCY_EXPONENTS[code] ?? 2);
+const money = (c, sym, exp) => {
+  const e = Number(exp ?? 2);
+  return `${new Intl.NumberFormat("ar-EG",{maximumFractionDigits:e, minimumFractionDigits:0}).format((c||0)/10**e)} ${sym || "ج.م."}`;
+};
 const symOf = code => CURRENCY_SYMBOLS[code] || "ج.م";
 const esc = s => String(s??"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const STATE = {placed:"في انتظار رد المطبخ", accepted:"المطبخ وافق على الطلب", rejected:"المطبخ اعتذر عن الطلب", delivered:"تم التسليم", payment_pending:"في انتظار الدفع", payment_failed:"الدفع ما تمّش"};
@@ -45,8 +49,9 @@ const priceNum = v => { const t = String(v ?? "").replace(/[^0-9.]/g,""); if (!t
 function matchDish(d){
   const p = Number(d.priceCents||0);
   const min = priceNum(FILTERS.pmin), max = priceNum(FILTERS.pmax);
-  if (min !== null && p < min * 100) return false;
-  if (max !== null && p > max * 100) return false;
+  const unit = 10 ** expOf(FILTERS.country);
+  if (min !== null && p < min * unit) return false;
+  if (max !== null && p > max * unit) return false;
   if (FILTERS.country || FILTERS.gov) {
     const dg = dishGeo(d);
     if (FILTERS.country && dg.c !== FILTERS.country) return false;
@@ -90,7 +95,7 @@ const badgesFor = o => licenseBadge(o.licenseStatus) + demoBadge(o.isDemo);
 
 function resultsHtml(items){
   const list = items.filter(matchDish);
-  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="badges">${badgesFor(d)}</div><div class="cardfoot"><span class="price">${money(d.priceCents, d.currencySymbol)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
+  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="badges">${badgesFor(d)}</div><div class="cardfoot"><span class="price">${money(d.priceCents, d.currencySymbol, d.currencyExponent)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
   const note = list.length === items.length ? `${list.length} أكلة متاحة` : `${list.length} من ${items.length} أكلة`;
   const empty = items.length
     ? `<p class="empty">مفيش نتائج للفلاتر دي. جرّب بلد أو محافظة أو منطقة تانية، أو امسح الفلاتر.</p>`
@@ -118,8 +123,8 @@ function filtersBar(){
     <div class="filtergrid">
       <label class="filterfield">اسم الأكلة أو الشيف<input id="f-q" type="search" value="${esc(FILTERS.q)}" placeholder="مثال: محشي، كباب، أم علي" maxlength="60" autocomplete="off"></label>
       <div class="filtergroup pricepair"><span class="filterlabel">السعر بـ${esc(symOf(FILTERS.country))} (من / إلى)</span><div class="priceinputs">
-        <input id="f-pmin" type="number" inputmode="decimal" min="0" max="99999" step="5" placeholder="من" value="${esc(FILTERS.pmin)}" aria-label="أقل سعر">
-        <input id="f-pmax" type="number" inputmode="decimal" min="0" max="99999" step="5" placeholder="إلى" value="${esc(FILTERS.pmax)}" aria-label="أعلى سعر">
+        <input id="f-pmin" type="number" inputmode="decimal" min="0" max="99999999" step="any" placeholder="من" value="${esc(FILTERS.pmin)}" aria-label="أقل سعر">
+        <input id="f-pmax" type="number" inputmode="decimal" min="0" max="99999999" step="any" placeholder="إلى" value="${esc(FILTERS.pmax)}" aria-label="أعلى سعر">
       </div></div>
     </div>
     ${catRow}
@@ -268,12 +273,12 @@ const VIEWS = {
     const dishForm = k ? `<form class="form" data-action="add-dish">
       <label>اسم الأكلة<input name="name" required minlength="2" maxlength="80"></label>
       <label>الوصف والمكونات والحصة<textarea name="description" required minlength="4" maxlength="400"></textarea></label>
-      <label>السعر بالجنيه<input name="price" required inputmode="decimal" pattern="[0-9]{1,5}(\\.[0-9]{1,2})?" dir="ltr" placeholder="120"></label>
+      <label>السعر بـ${esc(symOf(me?.countryCode||FILTERS.country))}<input name="price" required inputmode="decimal" pattern="[0-9]{1,9}(\\.[0-9]{1,3})?" dir="ltr" placeholder="120"></label>
       <label>التصنيف (اختياري)<select name="category">${catOptions()}</select></label>
       <label>رابط صورة (اختياري)<input name="imageUrl" maxlength="500" dir="ltr" placeholder="https://…"></label>
       <button class="button" type="submit">اعرض الأكلة</button></form>` : `<p class="empty">احفظ ملف المطبخ الأول عشان تضيف أكلات.</p>`;
-    const dishList = dishes.length ? dishes.map(d=>`<div class="row details"><span>${esc(d.name)} · ${money(d.priceCents, k?.currencySymbol)} ${d.active?'<span class="badge">معروضة</span>':'<span class="badge rust">مخفية</span>'}</span><form data-action="toggle-dish" data-id="${d.id}"><input type="hidden" name="active" value="${d.active?"0":"1"}"><button class="button ghost smallbtn" type="submit">${d.active?"إخفاء":"إعادة عرض"}</button></form><a class="button ghost smallbtn" href="#/dish-edit/${d.id}">تعديل أو حذف</a></div>`).join("") : `<p class="empty">مفيش أكلات لسه.</p>`;
-    const orderList = orders.length ? orders.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents, o.currencySymbol)}</span></div><p class="muted">${esc(o.address)} · <bdi>${esc(o.phone)}</bdi></p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : `<p class="empty">مفيش طلبات لسه.</p>`;
+    const dishList = dishes.length ? dishes.map(d=>`<div class="row details"><span>${esc(d.name)} · ${money(d.priceCents, k?.currencySymbol, k?.currencyExponent)} ${d.active?'<span class="badge">معروضة</span>':'<span class="badge rust">مخفية</span>'}</span><form data-action="toggle-dish" data-id="${d.id}"><input type="hidden" name="active" value="${d.active?"0":"1"}"><button class="button ghost smallbtn" type="submit">${d.active?"إخفاء":"إعادة عرض"}</button></form><a class="button ghost smallbtn" href="#/dish-edit/${d.id}">تعديل أو حذف</a></div>`).join("") : `<p class="empty">مفيش أكلات لسه.</p>`;
+    const orderList = orders.length ? orders.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents, o.currencySymbol, o.currencyExponent)}</span></div><p class="muted">${esc(o.address)} · <bdi>${esc(o.phone)}</bdi></p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : `<p class="empty">مفيش طلبات لسه.</p>`;
     return pagehead("حساب الشيف","لوحة مطبخي", k ? `${k.name} · ${k.area}` : "ابدأ بملف مطبخك")
       + panel(`<div class="panelhead"><span class="step">١</span><h3>ملف المطبخ</h3></div>${k?`<div class="badges">${licenseBadge(k.licenseStatus)}</div><p class="fine">حالة الترخيص بيتحكم فيها الموقع، مش حسابك.</p>`:""}${profileForm}`)
       + panel(`<div class="panelhead"><span class="step">٢</span><h3>أكلاتي المميزة</h3></div>${dishForm}<hr class="sep">${dishList}`)
@@ -288,12 +293,12 @@ const VIEWS = {
     if (!d) return pagehead("تعديل أكلة","الأكلة مش موجودة","")+panel(`<p class="empty">يمكن اتمسحت. <a href="#/cook">رجوع للوحة الشيف.</a></p>`);
     if (d.cookId !== me.id) return pagehead("تعديل أكلة","الأكلة دي مش بتاعتك","الشيف صاحب الأكلة بس اللي يقدر يعدّلها أو يحذفها.")+panel(`<p class="empty"><a href="#/cook">رجوع للوحة الشيف.</a></p>`);
     const catOpts = ['<option value="">بدون تصنيف</option>'].concat(CATS.map(c=>`<option value="${esc(c)}"${norm(d.category||"")===norm(c)?" selected":""}>${esc(c)}</option>`)).join("");
-    const priceVal = (Number(d.priceCents||0)/100).toFixed(2).replace(/\.00$/,"");
+    const priceVal = (Number(d.priceCents||0)/10**expOf(k?.countryCode)).toFixed(expOf(k?.countryCode)).replace(/\.0+$/,"");
     return pagehead("تعديل أكلة","عدّل أكلتك أو امسحها","التعديل بيظهر للمشترين على طول.")
       + panel(`<form class="form" data-action="update-dish" data-id="${esc(id)}">
       <label>اسم الأكلة<input name="name" required minlength="2" maxlength="80" value="${esc(d.name||"")}"></label>
       <label>الوصف والمكونات والحصة<textarea name="description" required minlength="4" maxlength="400">${esc(d.description||"")}</textarea></label>
-      <label>السعر بالجنيه<input name="price" required inputmode="decimal" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" dir="ltr" value="${priceVal}"></label>
+      <label>السعر بـ${esc(symOf(k?.countryCode||FILTERS.country))}<input name="price" required inputmode="decimal" pattern="[0-9]{1,9}(\.[0-9]{1,3})?" dir="ltr" value="${priceVal}"></label>
       <label>التصنيف (اختياري)<select name="category">${catOpts}</select></label>
       <label>رابط صورة (اختياري)<input name="imageUrl" maxlength="500" dir="ltr" value="${esc(d.imageUrl||"")}"></label>
       <button class="button" type="submit">حفظ التعديل</button> <a class="button ghost" href="#/cook">رجوع</a></form>`)
@@ -304,7 +309,7 @@ const VIEWS = {
     if (!me) { location.hash = "#/login"; return ""; }
     const items = await listOrdersByBuyer(me.id);
     return pagehead("حساب المشتري","طلباتي","تابع حالة كل طلب من هنا.")
-      + (items.length ? items.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents, o.currencySymbol)}</span></div><p class="muted">${esc(o.address)}</p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : panel(`<p class="empty">مفيش طلبات لسه. <a href="#/">شوف الأكلات.</a></p>`));
+      + (items.length ? items.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents, o.currencySymbol, o.currencyExponent)}</span></div><p class="muted">${esc(o.address)}</p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : panel(`<p class="empty">مفيش طلبات لسه. <a href="#/">شوف الأكلات.</a></p>`));
   },
 
   async dish(id){
@@ -314,7 +319,7 @@ const VIEWS = {
     let k = null, contact = "";
     try { k = await getKitchen(d.cookId); } catch {}
     if (me) { try { contact = await getContact(d.cookId); } catch {} }
-    const info = `<div class="orderprod"><img class="miniimg thumb" src="${esc(d.imageUrl||"images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div><h3>${esc(d.name)}</h3><p class="muted">${esc(k?.name||d.kitchenName||"مطبخ بيتي")}${(k?.area||d.area)?` · ${esc(k?.area||d.area)}`:""}</p><div class="badges">${badgesFor(d)}</div></div></div><div class="row rule"><span class="qty">سعر الحصة</span><span class="price">${money(d.priceCents, d.currencySymbol)}</span></div><p class="muted">${esc(d.description)}</p>${contact?`<p class="details">التواصل: <bdi>${esc(contact)}</bdi></p>`:""}`;
+    const info = `<div class="orderprod"><img class="miniimg thumb" src="${esc(d.imageUrl||"images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div><h3>${esc(d.name)}</h3><p class="muted">${esc(k?.name||d.kitchenName||"مطبخ بيتي")}${(k?.area||d.area)?` · ${esc(k?.area||d.area)}`:""}</p><div class="badges">${badgesFor(d)}</div></div></div><div class="row rule"><span class="qty">سعر الحصة</span><span class="price">${money(d.priceCents, d.currencySymbol, d.currencyExponent)}</span></div><p class="muted">${esc(d.description)}</p>${contact?`<p class="details">التواصل: <bdi>${esc(contact)}</bdi></p>`:""}`;
     let buy;
     if (!me) buy = `<p class="empty">سجّل دخولك كمشتري عشان تطلب. <a href="#/login">دخول</a> · <a href="#/signup">حساب جديد</a></p>`;
     else if (prof?.role !== "buyer") buy = `<p class="empty">الطلب متاح من حساب المشتري بس.</p>`;
@@ -338,7 +343,7 @@ const VIEWS = {
     if (isCook && o.state === "accepted") actions = `<div class="actions-row"><form data-action="cook-state" data-id="${id}"><input type="hidden" name="state" value="delivered"><button class="button smallbtn" type="submit">${o.method==="cod"?"تأكيد التسليم واستلام النقد":"تأكيد التسليم"}</button></form></div>`;
     if (isBuyer && o.state === "payment_pending") actions = `<div class="actions-row"><a class="button" href="#/pay/${id}">كمّل الدفع</a></div>`;
     return pagehead("طلب", `طلب ${esc(o.dishName)}`, STATE[o.state]||"")
-      + panel(`<div class="kv"><span>الأكلة</span><b>${esc(o.dishName)}</b></div><div class="kv"><span>الكمية</span><b>${o.qty}</b></div><div class="kv"><span>الإجمالي</span><b class="price">${money(o.totalCents, o.currencySymbol)}</b></div><div class="kv"><span>الدفع</span><b>${esc(PAY[o.payment]||o.payment)}</b></div><div class="kv"><span>الحالة</span><b>${stateBadge(o.state)}</b></div>`)
+      + panel(`<div class="kv"><span>الأكلة</span><b>${esc(o.dishName)}</b></div><div class="kv"><span>الكمية</span><b>${o.qty}</b></div><div class="kv"><span>الإجمالي</span><b class="price">${money(o.totalCents, o.currencySymbol, o.currencyExponent)}</b></div><div class="kv"><span>الدفع</span><b>${esc(PAY[o.payment]||o.payment)}</b></div><div class="kv"><span>الحالة</span><b>${stateBadge(o.state)}</b></div>`)
       + panel(`<h3>التوصيل</h3><p class="details">${esc(o.address)}</p><p class="details"><bdi>${esc(o.phone)}</bdi></p>`)
       + (actions?panel(actions):"");
   },
@@ -350,7 +355,7 @@ const VIEWS = {
     if (o.buyerId !== me.id) return pagehead("دفع","الطلب مش بتاعك","");
     if (o.method !== "card" || o.state !== "payment_pending") { location.hash = `#/order/${id}`; return ""; }
     return pagehead("دفع تجريبي","الدفع بالبطاقة (تجريبي)","مفيش خصم حقيقي. البيانات مش بتتخزن ومش بتتبعت لأي جهة.")
-      + panel(`<div class="kv"><span>الأكلة</span><b>${esc(o.dishName)}</b></div><div class="kv"><span>الإجمالي</span><b class="price">${money(o.totalCents, o.currencySymbol)}</b></div>`)
+      + panel(`<div class="kv"><span>الأكلة</span><b>${esc(o.dishName)}</b></div><div class="kv"><span>الإجمالي</span><b class="price">${money(o.totalCents, o.currencySymbol, o.currencyExponent)}</b></div>`)
       + panel(`<form class="form" data-action="pay" data-id="${id}">
         <label>رقم البطاقة التجريبية<input name="card" required inputmode="numeric" maxlength="23" dir="ltr" placeholder="4242 4242 4242 4242"></label>
         <button class="button full" type="submit">ادفع تجريبيًا</button></form>
@@ -395,18 +400,20 @@ const ACTIONS = {
   async "add-dish"(fd){
     const name = String(fd.get("name")||"").trim(), description = String(fd.get("description")||"").trim(), raw = String(fd.get("price")||"").trim(), imageUrl = String(fd.get("imageUrl")||"").trim(), category = String(fd.get("category")||"").trim();
     if (name.length < 2 || description.length < 4) throw new Error("اكتب اسم الأكلة ووصفها.");
-    if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) throw new Error("السعر لازم يكون بالجنيه، مثال 120 أو 120.50");
-    const priceCents = Math.round(parseFloat(raw) * 100);
-    if (priceCents < 100) throw new Error("أقل سعر جنيه واحد.");
+    if (!/^\d{1,9}(\.\d{1,3})?$/.test(raw)) throw new Error("السعر لازم يكون أرقام، مثال 120 أو 120.5");
+    const unit = 10 ** expOf(me?.countryCode || FILTERS.country);
+    const priceCents = Math.round(parseFloat(raw) * unit);
+    if (!Number.isFinite(priceCents) || priceCents < unit) throw new Error("السعر أقل من وحدة العملة.");
     await addDish({name, description, priceCents, category, imageUrl});
     notice = {type:"ok", text:"تم عرض الأكلة."};
   },
   async "update-dish"(fd, id){
     const name = String(fd.get("name")||"").trim(), description = String(fd.get("description")||"").trim(), raw = String(fd.get("price")||"").trim(), imageUrl = String(fd.get("imageUrl")||"").trim(), category = String(fd.get("category")||"").trim();
     if (name.length < 2 || description.length < 4) throw new Error("اكتب اسم الأكلة ووصفها.");
-    if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) throw new Error("السعر لازم يكون بالجنيه، مثال 120 أو 120.50");
-    const priceCents = Math.round(parseFloat(raw) * 100);
-    if (priceCents < 100) throw new Error("أقل سعر جنيه واحد.");
+    if (!/^\d{1,9}(\.\d{1,3})?$/.test(raw)) throw new Error("السعر لازم يكون أرقام، مثال 120 أو 120.5");
+    const unit = 10 ** expOf(me?.countryCode || FILTERS.country);
+    const priceCents = Math.round(parseFloat(raw) * unit);
+    if (!Number.isFinite(priceCents) || priceCents < unit) throw new Error("السعر أقل من وحدة العملة.");
     const d = await getDish(id);
     if (!d) throw new Error("الأكلة مش موجودة.");
     if (d.cookId !== me.id) throw new Error("ماتقدرش تعدّل أكلة مش بتاعتك.");

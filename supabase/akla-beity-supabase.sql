@@ -424,3 +424,75 @@ WHERE NOT EXISTS (SELECT 1 FROM dish d WHERE d.is_demo AND d.name = v.name);
 
 UPDATE dish SET name='فطاير سبانخ (تجريبي)' WHERE is_demo AND name='فطيرة سبانخ (تجريبي)';
 UPDATE dish SET name='ليمون بالنعناع (تجريبي)' WHERE is_demo AND name='عصير ليمون بالنعناع (تجريبي)';
+
+/* ===== ٣) خانات العملة العشرية + مطابخ الشام التجريبية ===== */
+BEGIN;
+ALTER TABLE country_currency ADD COLUMN IF NOT EXISTS exponent smallint NOT NULL DEFAULT 2;
+UPDATE country_currency SET exponent = 3 WHERE country_code IN ('JO','KW','BH','OM');
+UPDATE country_currency SET exponent = 2 WHERE country_code NOT IN ('JO','KW','BH','OM');
+
+DROP VIEW IF EXISTS v_dish_market;
+CREATE VIEW v_dish_market AS
+SELECT d.id, d.name, d.description, d.price_cents, d.image_url, d.active,
+       d.cook_id, u.name AS cook_name, k.kitchen_name, k.show_contact,
+       k.country_code, k.governorate, COALESCE(k.area_name, a.name_ar) AS area_name,
+       k.license_status, k.is_demo AS cook_is_demo, d.is_demo AS dish_is_demo,
+       d.category_id, COALESCE(d.category_name, cat.name_ar) AS category_name,
+       COALESCE(k.currency, cc.currency, 'EGP') AS currency,
+       COALESCE(cc.symbol, 'ج.م') AS currency_symbol,
+       COALESCE(cc.exponent, 2)::int AS currency_exponent,
+       d.created_at, d.updated_at
+FROM dish d
+JOIN cook k ON k.user_id = d.cook_id
+JOIN app_user u ON u.id = d.cook_id
+LEFT JOIN area a ON a.id = k.area_id
+LEFT JOIN category cat ON cat.id = d.category_id
+LEFT JOIN country_currency cc ON cc.country_code = k.country_code;
+GRANT SELECT ON v_dish_market TO anon, authenticated;
+
+DROP VIEW IF EXISTS v_order_details;
+CREATE VIEW v_order_details WITH (security_invoker = true) AS
+SELECT o.id, o.created_at, o.state,
+       CASE o.state
+            WHEN 'placed' THEN 'في انتظار رد المطبخ'
+            WHEN 'accepted' THEN 'المطبخ وافق على الطلب'
+            WHEN 'rejected' THEN 'المطبخ اعتذر عن الطلب'
+            WHEN 'delivered' THEN 'تم التسليم'
+            WHEN 'payment_pending' THEN 'في انتظار الدفع'
+            WHEN 'payment_failed' THEN 'الدفع ما تمّش'
+            WHEN 'cancelled' THEN 'الطلب ملغي'
+       END AS state_ar,
+       o.method, COALESCE(co.payment, ca.payment) AS payment,
+       o.qty, o.unit_cents, o.total_cents, o.dish_id, o.dish_name,
+       d.name AS dish_current_name,
+       o.buyer_id, b.name AS buyer_name, b.email AS buyer_email,
+       o.cook_id, k.name AS cook_name, o.address, o.phone,
+       COALESCE(kc.currency, cur.currency, 'EGP') AS currency,
+       COALESCE(cur.symbol, 'ج.م') AS currency_symbol,
+       COALESCE(cur.exponent, 2)::int AS currency_exponent
+FROM orders o
+LEFT JOIN app_user b ON b.id = o.buyer_id
+LEFT JOIN app_user k ON k.id = o.cook_id
+LEFT JOIN dish d ON d.id = o.dish_id
+LEFT JOIN cash_order co ON co.order_id = o.id
+LEFT JOIN card_order ca ON ca.order_id = o.id
+LEFT JOIN cook kc ON kc.user_id = o.cook_id
+LEFT JOIN country_currency cur ON cur.country_code = kc.country_code;
+GRANT SELECT ON v_order_details TO anon, authenticated;
+COMMIT;
+
+UPDATE dish SET name='ورق عنب (تجريبي)' WHERE is_demo AND name='ورق عنب سعودي (تجريبي)';
+
+INSERT INTO app_user (id, name, role, email) VALUES
+ ('a6666666-6666-4666-8666-666666666666','أم رامي','cook','demo.6@akla-beity.demo'),
+ ('a7777777-7777-4777-8777-777777777777','ستّي نوال','cook','demo.7@akla-beity.demo'),
+ ('a8888888-8888-4888-8888-888888888888','أبو زيد','cook','demo.8@akla-beity.demo'),
+ ('a9999999-9999-4999-8999-999999999999','أم يوسف','cook','demo.9@akla-beity.demo')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO cook (user_id, kitchen_name, country_code, governorate, area_name, show_contact, license_status, is_demo) VALUES
+ ('a6666666-6666-4666-8666-666666666666','مطبخ أم رامي (تجريبي)','SY','دمشق','المزة', false,'licensed', true),
+ ('a7777777-7777-4777-8777-777777777777','مطبخ ستّي نوال (تجريبي)','LB','بيروت','الأشرفية', false,'unlicensed', true),
+ ('a8888888-8888-4888-8888-888888888888','مطبخ أبو زيد (تجريبي)','JO','عمّان','عبدون', false,'licensed', true),
+ ('a9999999-9999-4999-8999-999999999999','مطبخ أم يوسف (تجريبي)','PS','رام الله','البييرة', false,'unlicensed', true)
+ON CONFLICT (user_id) DO NOTHING;
