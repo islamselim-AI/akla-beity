@@ -406,3 +406,21 @@ FROM dish d JOIN cook k ON k.user_id = d.cook_id JOIN country_currency cc ON cc.
 WHERE d.is_demo GROUP BY cc.symbol ORDER BY cc.symbol;
 
 COMMIT;
+
+/* ===== ٢) أكلات البلد الأصلية (دفعة ١) — بنفس أسماء اللهجة المحلية ===== */
+INSERT INTO dish (cook_id, name, description, price_cents, category_name, image_url, active, is_demo)
+SELECT v.cook_id::uuid, v.name, v.description, v.price_cents, v.category_name, v.image_url, true, true
+FROM (VALUES
+ ('a2222222-2222-4222-8222-222222222222','كشري (تجريبي)','كشري مصري بالعدس والأرز والمكرونة، بالشطة والدقة والبصل المحمر، طبق كبير — بيانات تجريبية',4500,'أكل بيتي','https://islamselim-ai.github.io/akla-beity/images/dishes/koshari.jpg'),
+ ('a1111111-1111-4111-8111-111111111111','فتة باللحمة (تجريبي)','فتة باللحمة والرز والعيش المحمص، بصوص الثوم والزبادي — بيانات تجريبية',18000,'أكل بيتي','https://islamselim-ai.github.io/akla-beity/images/dishes/fatta.jpg'),
+ ('a1111111-1111-4111-8111-111111111111','أم علي (تجريبي)','أم علي بالمكسرات والقشطة من الفرن، صينية تكفي ٣ أفراد — بيانات تجريبية',8000,'حلويات','https://islamselim-ai.github.io/akla-beity/images/dishes/om-ali.jpg'),
+ ('a3333333-3333-4333-8333-333333333333','مندي لحم (تجريبي)','مندي لحم غنم على الرز بالفحم، باللوز والزبيب — بيانات تجريبية',7500,'أكل بيتي','https://islamselim-ai.github.io/akla-beity/images/dishes/mandi.jpg'),
+ ('a4444444-4444-4444-8444-444444444444','جريش (تجريبي)','جريش باللحم والبصل المحمر والسمن — بيانات تجريبية',3500,'أكل بيتي','https://islamselim-ai.github.io/akla-beity/images/dishes/jareesh.jpg'),
+ ('a3333333-3333-4333-8333-333333333333','مطازيز (تجريبي)','مطازيز باللحم والخضار في مرق الطماطم — بيانات تجريبية',4000,'أكل بيتي','https://islamselim-ai.github.io/akla-beity/images/dishes/matazeez.jpg'),
+ ('a5555555-5555-4555-8555-555555555555','هريس (تجريبي)','هريس باللحم والسمن والقرفة على الطريقة الإماراتية — بيانات تجريبية',3500,'أكل بيتي','https://islamselim-ai.github.io/akla-beity/images/dishes/harees.jpg'),
+ ('a5555555-5555-4555-8555-555555555555','خبيصة (تجريبي)','خبيصة بالسمن والزعفران والهيل مع الفستق — بيانات تجريبية',2500,'حلويات','https://islamselim-ai.github.io/akla-beity/images/dishes/khabeesa.jpg')
+) AS v(cook_id,name,description,price_cents,category_name,image_url)
+WHERE NOT EXISTS (SELECT 1 FROM dish d WHERE d.is_demo AND d.name = v.name);
+
+UPDATE dish SET name='فطاير سبانخ (تجريبي)' WHERE is_demo AND name='فطيرة سبانخ (تجريبي)';
+UPDATE dish SET name='ليمون بالنعناع (تجريبي)' WHERE is_demo AND name='عصير ليمون بالنعناع (تجريبي)';
