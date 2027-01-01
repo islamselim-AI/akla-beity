@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أكلة بيتي | نسخة Supabase (معاينة)</title>
+<meta name="description" content="أكلة بيتي: مطابخ بيتية قريبة، أكلات مميزة، وطلب أونلاين بالدفع عند الاستلام.">
+<style>
+:root{--ink:#10294c;--blue:#195dc7;--sky:#dcecff;--line:#dce7f4;--muted:#4b6080;--paper:#f3f8ff;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:600 16px/1.62 'Noto Sans Arabic',Arial,sans-serif}header{background:#fff;border-bottom:1px solid var(--line)}.nav{max-width:1152px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 20px}.logo{font-size:25px;font-weight:900;line-height:1.26;display:flex;align-items:center;gap:10px;white-space:nowrap}.mark{display:grid;place-items:center;width:39px;height:39px;background:var(--ink);color:#fff;border-radius:14px}.mark svg{width:27px}.navnote{color:var(--muted);font-size:14px;white-space:nowrap}.wrapper{max-width:1152px;margin:auto;padding:20px}.hero{overflow:hidden;border-radius:23px;background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr 1fr;min-height:295px}.hero-text{padding:30px 34px}.hero img{width:100%;height:100%;object-fit:cover;min-height:200px}.tag{font-size:13px;display:inline-flex;border-radius:40px;padding:3px 11px;background:var(--sky);color:var(--ink);font-weight:800}.hero h1{font-size:clamp(31px,5vw,51px);line-height:1.45;margin:8px 0 3px;font-weight:900;letter-spacing:-.035em}.hero p{margin:0 0 17px;color:#dfedff;font-size:17px}.pill,.button{border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;min-height:44px;padding:6px 14px;font:800 15px/1.5 'Noto Sans Arabic',Arial,sans-serif;text-decoration:none;cursor:pointer}.button{background:var(--blue);color:#fff}.button.alt{background:var(--sky);color:var(--ink)}.button.ghost{background:#fff;color:var(--blue);border-color:#bfd5f1}.full{width:100%}.actions{display:flex;gap:9px;flex-wrap:wrap}.section-head{margin:21px 0 11px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h2{font-size:27px;font-weight:900;margin:0;line-height:1.55}h3{font-size:21px;font-weight:900;margin:0}.search{display:flex;flex-wrap:wrap;gap:8px}.search .pill{background:#fff;border-color:var(--line);color:var(--ink);min-height:41px}.search .selected{background:var(--sky);border-color:#bdd4fa;color:#153b78}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}.card img{width:100%;height:150px;object-fit:cover;display:block}.cardbody{padding:11px 15px 14px}.cardbody p,.muted{color:var(--muted);margin:2px 0 0}.cardfoot,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.price{color:var(--blue);font-weight:900;white-space:nowrap}.fine{color:var(--muted);margin:13px 0 0;font-size:13px}.pagehead{background:var(--ink);color:#fff;padding:20px 23px;border-radius:20px;margin:0 0 13px}.pagehead h1{font-size:clamp(26px,5vw,39px);line-height:1.4;margin:6px 0 0;font-weight:900}.pagehead p{color:#deecff;margin:2px 0 0}.panel{padding:13px 17px;margin-bottom:10px}.panel p{margin:3px 0 0}.miniimg{height:64px;width:77px;object-fit:cover;border-radius:10px;flex:none}.orderprod{display:flex;align-items:center;gap:11px}.rule{padding-top:9px;border-top:1px solid var(--line)}.paynote{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--sky);color:var(--ink)}.widebody{max-width:660px;margin:auto}.count{display:flex;gap:9px;align-items:center}.step{width:28px;height:28px;border-radius:8px;background:var(--sky);display:grid;place-items:center;flex:none;color:var(--ink);font-weight:900}.panelhead{display:flex;align-items:center;gap:8px;margin-bottom:4px}.label{font-size:14px}.sep{border:0;border-top:1px solid var(--line);margin:9px 0}.smallbtn{font-size:13px;min-height:38px;padding:5px 9px}.topline{margin-top:0}.highlight{background:#ebf4ff}.qty{border:1px solid var(--line);padding:3px 10px;border-radius:9px;color:var(--ink);white-space:nowrap}
+@media(max-width:750px){.wrapper{padding:12px 14px}.nav{padding:9px 14px}.hero{grid-template-columns:1fr}.hero-text{padding:17px 17px 19px}.hero img{height:150px;min-height:0;max-height:150px}.hero h1{font-size:33px}.hero p{font-size:16px}.cards{grid-template-columns:1fr}.cards .card{display:grid;grid-template-columns:110px 1fr;gap:0}.card img{height:100%;min-height:115px}.cardbody{padding:7px 10px 10px}.cardbody h3{font-size:18px}.cardbody p{font-size:13px}.cardfoot{margin-top:6px}.cardfoot .pill{font-size:13px;padding:4px 8px;min-height:37px}.section-head{margin:14px 0 10px;gap:7px}.section-head h2{font-size:24px}.search .pill{min-height:36px;padding:4px 9px;font-size:13px}.cardfoot .price{font-size:15px}.pagehead{padding:15px 16px}.pagehead p{font-size:15px}.panel{padding:11px 12px}h3{font-size:19px}.fine{font-size:13px}.navnote{font-size:13px}}
+@media(max-width:345px){.wrapper{padding-inline:10px}.nav{padding-inline:10px}.cards .card{grid-template-columns:87px 1fr}.cardbody{padding-inline:8px}.row{gap:5px}.panel{padding-inline:10px}}
+@media(max-width:750px){.cardfoot .pill,.search .pill{min-height:44px}.smallbtn{min-height:44px}}
+/* Crop-derived tones are supplied by chicken-palette.css. */
+.hero-photo{position:relative;margin:0;width:100%;height:100%;overflow:hidden}.hero-photo img{display:block}.hero-photo figcaption{position:absolute;inset-inline-end:12px;bottom:11px;padding:4px 10px;border-radius:40px;font-size:12px;background:var(--dark-rust);color:#fff}.mark,.hero,.pagehead{background:var(--dark-rust)}.hero p,.pagehead p{color:var(--pale-rust)}.button,.price{color:var(--action-text)}.button{background:var(--action)}.price{color:var(--strong-rust)}.button.alt,.tag,.step,.paynote{background:var(--sky);color:var(--ink)}.button.ghost{background:var(--white);color:var(--strong-rust);border-color:var(--line)}.search .selected{background:var(--sky);border-color:var(--line);color:var(--ink)}.highlight{background:var(--pale-rust)}.payoption{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:7px 11px;margin-top:8px;background:var(--paper)}.payoption p{font-size:14px}.radio{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--strong-rust);background:#fff}.radio.marked{box-shadow:inset 0 0 0 3px #fff;background:var(--strong-rust)}
+@media(max-width:750px){.hero-photo img{height:211px;max-height:211px}.hero-photo figcaption{inset-inline-end:8px;bottom:8px}.hero-text{padding-bottom:15px}.hero h1{font-size:35px}.hero p{margin-bottom:13px}}
+
+:root{--ink:#27211e;--muted:#5a4639;--white:#fffaf2;--paper:#fbf4e4;--line:#dfc5aa;--sky:#f5d5af;--dark-rust:#802f08;--action:#ab3305;--action-text:#fffaf2;--pale-rust:#f8e6c5;--strong-rust:#892d04}
+header,.card,.panel,.search .pill{background:var(--white)}.highlight{background:var(--pale-rust)}.search .selected{background:var(--sky);color:var(--strong-rust)}.hero .button:not(.alt){border-color:#e47b1c}.radio.marked{box-shadow:inset 0 0 0 3px var(--white)}
+:root{--sweet-gold:#b88a44;--sweet-wheat:#dab271;--sweet-light:#f5e5c6;--vine-green:#605a35;--vine-outline:#736d43}
+.hero .tag,.pagehead .tag,.button.alt{background:var(--sweet-wheat);color:var(--ink)}.step,.highlight,.search .selected{background:var(--sweet-light)}.highlight,.search .selected{border-color:var(--sweet-gold)}.hero .button:not(.alt){border-color:var(--sweet-gold)}.radio{border-color:var(--dark-rust)}.radio.marked{background:var(--dark-rust)}.leaf-dot{display:inline-block;inline-size:8px;block-size:8px;border-radius:50%;background:var(--vine-green);margin-inline-end:6px;vertical-align:.13em}.leaf-note{color:var(--vine-green);font-size:13px;white-space:nowrap}.market-note{display:inline-flex;align-items:center;gap:6px;margin-inline-start:2px}.market-note .leaf-dot{margin-inline-end:0}
+.highlight .step{background:var(--sweet-wheat)}
+:root{--vine-wash:#eeecd8;--vine-line:#bcb98d}.leaf-note{font-size:14px;font-weight:800;border:1px solid var(--vine-line);border-radius:30px;background:var(--vine-wash);padding:3px 10px}.card.featured{border-inline-start:4px solid #77784b}.featured .button.ghost{color:var(--vine-green);border-color:var(--vine-line)}
+
+.authbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logo{color:inherit;text-decoration:none}
+.form label{display:block;margin-top:9px;font-size:14px;font-weight:800}
+.form input,.form select,.form textarea{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:600 16px/1.5 'Noto Sans Arabic',Arial,sans-serif;background:#fff;color:var(--ink)}
+.form textarea{min-height:88px;resize:vertical}
+.form .inline{display:flex;gap:8px;align-items:center;font-weight:800;margin-top:10px}
+.form .inline input{width:auto;margin:0}
+.form .button{margin-top:12px}
+.msg{border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:800}
+.msg.err{background:#fdece7;color:#8a2a08;border:1px solid #f0c3b2}
+.msg.ok{background:#eef2df;color:#4c5a25;border:1px solid #cfd6a9}
+.badge{display:inline-block;font-size:13px;font-weight:900;border-radius:30px;padding:3px 10px;border:1px solid var(--vine-line);background:var(--vine-wash);color:var(--vine-green);white-space:nowrap}
+.badge.rust{background:var(--pale-rust);border-color:var(--line);color:var(--strong-rust)}
+.badge.gold{background:var(--sweet-light);border-color:var(--sweet-gold);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:750px){.grid2{grid-template-columns:1fr}}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.kv:first-child{border-top:0}
+.empty{color:var(--muted);padding:14px 0;margin:0}
+.thumb{width:100%;height:150px;object-fit:cover;border-radius:12px;background:var(--sweet-light);display:block}
+.miniimg{width:70px;height:60px}
+.actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mono{font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:10px}
+
+/* ===== فلترة البحث (المنطقة / التكلفة / الأكلة والتصنيف) ===== */
+.filters{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:13px 16px;margin:14px 0 2px}
+.filterhead{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.filterhead h3{font-size:20px}
+.filtergrid{display:grid;grid-template-columns:1.5fr 1fr;gap:11px}
+.filtergrid.geo3{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:11px}
+.pricepair{display:block;margin-top:0}
+.priceinputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.priceinputs input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:600 16px/1.5 'Noto Sans Arabic',Arial,sans-serif;background:#fff;color:var(--ink);text-align:center}
+.filterfield select:disabled{background:#f4f2ec;color:var(--muted)}
+.filterfield{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+.filterfield input,.filterfield select{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:600 16px/1.5 'Noto Sans Arabic',Arial,sans-serif;background:#fff;color:var(--ink)}
+.filtergroup{margin-top:11px}
+.filterlabel{display:block;font-size:14px;font-weight:800;margin-bottom:5px;color:var(--muted)}
+.filters .search{gap:8px}
+.filters .search .pill{cursor:pointer;font:800 14px/1.5 'Noto Sans Arabic',Arial,sans-serif}
+.filterfoot{margin-top:11px}
+.filterfoot [hidden]{display:none}
+@media(max-width:750px){.filtergrid,.filtergrid.geo3{grid-template-columns:1fr}.filters{padding:11px 12px;border-radius:16px}.filterhead h3{font-size:18px}.priceinputs{gap:6px}}
+
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <a class="logo" href="#/"><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M5 23h22M7 20a9 9 0 0 1 18 0zM16 11V8m-2 0h4M8 26h16"/></svg></div>أكلة بيتي</a>
+  <div class="authbar" id="authbar"></div>
+</div></header>
+<main class="wrapper" id="view"><p class="empty">لحظة…</p></main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+// إعدادات Supabase لمشروع «أكلة بيتي» (nwjqkafrubuiavrquiuz).
+// القيم دي عامة بطبيعتها: الـpublishable key بيعرّف المشروع بس، والحماية الحقيقية
+// في RLS جوه قاعدة Postgres (الملف akla-beity-rls.sql).
+const SUPABASE_URL = "https://nwjqkafrubuiavrquiuz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_2DUBfdN2tWuYyUMeiCwn4A_vAIpH0gw";
+const READY = !SUPABASE_ANON_KEY.startsWith("PASTE_");
+
+// طبقة البيانات: Supabase (Postgres + Auth) بدل Firestore.
+// كل الاستعلامات هنا، والصفحات في app.js بتشتغل بنفس أشكال البيانات القديمة
+// (camelCase) عشان الواجهة ماتتغيرش.
+
+
+
+
+
+const sb = READY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+}) : null;
+
+const fail = (error) => { if (error) throw error; };
+
+/* ===================== المصادقة ===================== */
+function onAuthChange(cb){
+  if (!sb) return;
+  sb.auth.getSession().then(({ data }) => cb(data?.session?.user || null));
+  sb.auth.onAuthStateChange((_evt, session) => cb(session?.user || null));
+}
+
+async function signUpUser(email, password, name, role){
+  const { data, error } = await sb.auth.signUp({ email, password });
+  fail(error);
+  const user = data?.user;
+  if (!user || !user.id) throw new Error("ماعرفناش نعمل الحساب. جرّب تاني.");
+  const { error: e2 } = await sb.from("app_user").insert({ id: user.id, name, role, email });
+  if (e2) throw e2;
+  if (role === "buyer") {
+    const { error: e3 } = await sb.from("buyer").insert({ user_id: user.id });
+    if (e3) throw e3;
+  }
+  return user;
+}
+
+async function signInUser(email, password){
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  fail(error);
+  return getProfile(data.user.id);
+}
+
+async function signOutUser(){ if (sb) await sb.auth.signOut(); }
+
+async function getProfile(uid){
+  const { data, error } = await sb.from("app_user").select("id,name,role,email").eq("id", uid).maybeSingle();
+  fail(error);
+  return data ? { id: data.id, name: data.name, role: data.role, email: data.email } : null;
+}
+
+/* ===================== القوائم المرجعية ===================== */
+async function listAreas(){
+  const { data, error } = await sb.from("area").select("name_ar").order("name_ar");
+  fail(error);
+  return (data || []).map(r => (r.name_ar || "").trim()).filter(Boolean);
+}
+async function listCategories(){
+  const { data, error } = await sb.from("category").select("name_ar,sort_order").order("sort_order");
+  fail(error);
+  return (data || []).map(r => (r.name_ar || "").trim()).filter(Boolean);
+}
+
+/* ===================== السوق ===================== */
+const rowToDish = r => ({
+  id: r.id, cookId: r.cook_id, name: r.name, description: r.description,
+  priceCents: Number(r.price_cents || 0), active: !!r.active, imageUrl: r.image_url || "",
+  category: r.category_name || "", kitchenName: r.kitchen_name || "",
+  area: r.area_name || "", countryCode: r.country_code || "", governorate: r.governorate || "",
+  createdAt: r.created_at, updatedAt: r.updated_at
+});
+const newest = (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+
+async function listMarket(){
+  const { data, error } = await sb.from("v_dish_market").select("*").eq("active", true).limit(300);
+  fail(error);
+  return (data || []).map(rowToDish).sort(newest);
+}
+
+async function getDish(id){
+  const { data, error } = await sb.from("v_dish_market").select("*").eq("id", id).maybeSingle();
+  fail(error);
+  return data ? rowToDish(data) : null;
+}
+
+async function listDishesByCook(uid){
+  const { data, error } = await sb.from("dish").select("id,cook_id,name,description,price_cents,active,image_url,category_name,created_at,updated_at").eq("cook_id", uid).limit(300);
+  fail(error);
+  return (data || []).map(r => ({
+    id: r.id, cookId: r.cook_id, name: r.name, description: r.description,
+    priceCents: Number(r.price_cents || 0), active: !!r.active, imageUrl: r.image_url || "",
+    category: r.category_name || "", createdAt: r.created_at, updatedAt: r.updated_at
+  })).sort(newest);
+}
+
+/* ===================== المطبخ ===================== */
+async function getKitchen(uid){
+  const { data, error } = await sb.from("cook")
+    .select("user_id,kitchen_name,show_contact,country_code,governorate,area_name,updated_at")
+    .eq("user_id", uid).maybeSingle();
+  fail(error);
+  if (!data) return null;
+  return { name: data.kitchen_name, showContact: !!data.show_contact,
+           countryCode: data.country_code || "", governorate: data.governorate || "", area: data.area_name || "" };
+}
+
+async function getContact(cookId){
+  const { data, error } = await sb.from("cook_contact").select("contact").eq("cook_id", cookId).maybeSingle();
+  if (error) return "";           // RLS بيرفض لو مش مسموح — مش خطأ بيكسر الصفحة
+  return data?.contact || "";
+}
+
+async function saveKitchen({ name, countryCode, governorate, area, contact, showContact }){
+  const uid = (await sb.auth.getUser()).data?.user?.id;
+  if (!uid) throw new Error("لازم تسجل دخول.");
+  const { error } = await sb.from("cook").upsert({
+    user_id: uid, kitchen_name: name, country_code: countryCode, governorate, area_name: area,
+    show_contact: !!showContact, updated_at: new Date().toISOString()
+  }, { onConflict: "user_id" });
+  fail(error);
+  const { error: e2 } = await sb.from("cook_contact").upsert({ cook_id: uid, contact, updated_at: new Date().toISOString() }, { onConflict: "cook_id" });
+  if (e2) throw e2;
+}
+
+/* ===================== الأكلات (كتابة) ===================== */
+async function addDish({ name, description, priceCents, category, imageUrl }){
+  const uid = (await sb.auth.getUser()).data?.user?.id;
+  if (!uid) throw new Error("لازم تسجل دخول.");
+  const { error } = await sb.from("dish").insert({
+    cook_id: uid, name, description, price_cents: priceCents, active: true,
+    image_url: imageUrl || null, category_name: category || null
+  });
+  fail(error);
+}
+
+async function updateDish(id, { name, description, priceCents, category, imageUrl }){
+  const { error } = await sb.from("dish").update({
+    name, description, price_cents: priceCents, category_name: category || null,
+    image_url: imageUrl || null, updated_at: new Date().toISOString()
+  }).eq("id", id);
+  fail(error);
+}
+
+async function setDishActive(id, active){
+  const { error } = await sb.from("dish").update({ active }).eq("id", id);
+  fail(error);
+}
+
+async function deleteDish(id){
+  const { error } = await sb.from("dish").delete().eq("id", id);
+  fail(error);
+}
+
+/* ===================== الطلبات ===================== */
+const rowToOrder = r => ({
+  id: r.id, dishId: r.dish_id, dishName: r.dish_name, qty: r.qty,
+  unitCents: Number(r.unit_cents || 0), totalCents: Number(r.total_cents || 0),
+  method: r.method, state: r.state, payment: r.payment,
+  buyerId: r.buyer_id, cookId: r.cook_id, buyerName: r.buyer_name, cookName: r.cook_name,
+  address: r.address, phone: r.phone, createdAt: r.created_at
+});
+
+async function listOrdersByCook(uid){
+  const { data, error } = await sb.from("v_order_details").select("*").eq("cook_id", uid).order("created_at", { ascending: false }).limit(50);
+  fail(error);
+  return (data || []).map(rowToOrder);
+}
+async function listOrdersByBuyer(uid){
+  const { data, error } = await sb.from("v_order_details").select("*").eq("buyer_id", uid).order("created_at", { ascending: false }).limit(50);
+  fail(error);
+  return (data || []).map(rowToOrder);
+}
+async function getOrder(id){
+  const { data, error } = await sb.from("v_order_details").select("*").eq("id", id).maybeSingle();
+  fail(error);
+  return data ? rowToOrder(data) : null;
+}
+
+async function placeOrder({ dishId, qty, method, address, phone }){
+  const { data, error } = await sb.rpc("api_place_order", {
+    p_dish_id: dishId, p_qty: qty, p_method: method, p_address: address, p_phone: phone
+  });
+  fail(error);
+  return data;
+}
+
+async function cookSetState(id, target){
+  const { error } = await sb.rpc("api_cook_set_state", { p_order: id, p_target: target });
+  fail(error);
+}
+
+async function simulatePayment(id, ok){
+  const { error } = await sb.rpc("api_simulate_payment", { p_order: id, p_ok: ok });
+  fail(error);
+}
+
+// التقسيمات الإدارية للبلاد العربية — بلد ← محافظة ← منطقة
+// المصدر: Open Admin Data (https://openadmindata.org) — رخصة CC BY 4.0، ومستودعاتها على جيتهاب:
+//   https://github.com/open-admin-data/<country>-administrative-divisions
+// السعودية وعُمان: قوائم المحافظات/الولايات من ويكيبيديا العربية (قائمة محافظات السعودية، ولايات عمان)
+// الصومال وجيبوتي وجزر القمر: الأسماء اللي المصدر بيديها بالحروف اللاتينية اتكتبت بالعربي
+// البنية: [كود البلد, الاسم, اسم مستوى المحافظة, اسم مستوى المنطقة, [[اسم المحافظة, [المناطق...]], ...]]
+const GEO_SOURCE = {name:"Open Admin Data", url:"https://openadmindata.org", license:"CC BY 4.0"};
+const GEO = [
+  ["EG","مصر","المحافظة","المركز / القسم",[["القاهرة",["التبين","حلوان","15 مايو","المعادي","طره","مصرالقديمة","السيدة زينب","الخليفة","عابدين","الموسكي","قصر النيل","بولاق","الأزبكية","الدرب الأحمر","الجمالية","باب الشعرية","الظاهر","الشرابية","شبرا","روضالفرج","الساحل","الوايلي","حدائقالقبة","الزيتون","المطرية","أول مدينة نصر","ثانمدينةنصر","مصرالجديدة","النزهة","عينشمس","الزاويةالحمراء","السلام","الزمالك","منشأةناصر","البساتين","المرج","أول القاهرة الجديدة","ثان القاهرة الجديدة","ثالث القاهرة الجديدة","الشروق","بدر"]], ["الإسكندرية",["المنتزة","أول الرمل","سيدى جابر","باب شرقى","محرم بك","العطارين","المنشية","كرموز","اللبان","الجمرك","مينا البصل","الدخيلة","العامرية","برج العرب","برج العرب الجديده","ثان الرمل","الساحل الشمالى","سموحة","سيدي جابر","العجمي","كليوباترا","سان ستيفانو","المندرة"]], ["بورسعيد",["الشرق","العرب","المناخ","بور فؤاد","الضواحى","الجنوب","الزهور","ثان بور فؤاد","مبارك - شرق التفريعة","المناصرة","ثان الجنوب"]], ["السويس",["السويس","الأربعين","عتاقة","فيصل","الجناين"]], ["دمياط",["أول دمياط","دمياط","فارسكور","كفر سعد","مدينه دمياط الجديده","رأس البر","الزرقا","إداره شرطه ميناء دمياط الجديد","ثان دمياط"]], ["الدقهلية",["اول المنصورة","ثان المنصورة","المنصورة","أجا","السنبلاوين","المطرية","المنزلة","بلقاس","دكرنس","شربين","طلخا","ميت غمر","منية النصر","الجمالية","تمى الأمديد","ميت سلسيل","بنى عبيد","محلة دمنة","جمصة","نبروة"]], ["الشرقية",["اول الزقازيق","ثان الزقازيق","الزقازيق","أبو حماد","أبوكبير","الحسينية","الصالحية الجديدة","بلبيس","اول مدينة العاشر من رمضان","ديرب نجم","فاقوس","كفر صقر","منيا القمح","ههيا","مشتول السوق","الأبراهيمية","القنايات","أولاد صقر","القرين","ثان مدينه العاشر من رمضان"]], ["القليوبية",["بنها","الخانكة","القناطر الخيرية","شبين القناطر","أول شبرا الخيمة","ثان شبرا الخيمة","طوخ","قليوب","كفر شكر","الخصوص","العبور","قها"]], ["كفر الشيخ",["كفر الشيخ","البرلس","بيلا","دسوق","سيدى سالم","فوه","قلين","مطوبس","الحامول","الرياض"]], ["الغربية",["أول طنطا","ثان طنطا","طنطا","السنطة","أول المحلة الكبرى","ثان المحلة الكبرى","المحله الكبرى","بسيون","زفتى","سمنود","قطور","كفر الزيات"]], ["المنوفية",["شبين الكوم","أشمون","الباجور","الشهداء","بركة السبع","تلا","قويسنا","منوف","مدينة سرس الليانة","السادات","مدينة منوف"]], ["البحيرة",["دمنهور","ابوالمطامير","ابوحمص","الدلنجات","المحمودية","إيتاى البارود","حوش عيسى","رشيد","شبراخيت","كفرالدوار","كفر الدوار","كوم حمادة","وادى النطرون","الرحمانية","إدكو","غرب النوبارية","بدر"]], ["الإسماعيلية",["أول الاسماعيلية","ثان الاسماعيلية","ثالث الاسماعيلية","الاسماعيلية","التل الكبير","القنطرة","فايد","القنطرة شرق"]], ["الجيزة",["امبابه","العجوزة","الدقي","الجيزة","بولاق الدكرور","الأهرام","أول 6 أكتوبر","الحوامدية","البدرشين","الصف","العياط","إمبابة","الواحاتالبحرية","أطفيح","أوسيم","الوراق","العمرانية","الشيخ زايد","كرداسة","ثان 6 أكتوبر"]], ["بنى سويف",["بنى سويف","مدينة بنى سويف الجديدة","الفشن","الواسطى","أهناسيا","ببا","سمسطا","ناصر"]], ["الفيوم",["الفيوم","أبشواى","أطسا","سنورس","طامية","يوسف الصديق","الفيوم الجديدة"]], ["المنيا",["المنيا","المنيا الجديدة","ابو قرقاص","العدوة","بنى مزار","دير مواس","سمالوط","مطاى","مغاغة","ملوى"]], ["أسيوط",["صحراء أسيوط","أول أسيوط","ثان أسيوط","أسيوط","أبنوب","أبوتيج","البدارى","ساحل سليم","الغنايم","القوصية","ديروط","صدفا","منفلوط","الفتح","اسيوط الجديدة"]], ["سوهاج",["صحراء سوهاج","اول سوهاج","ثان سوهاج","سوهاج","أخميم","البلينا","المراغة","المنشأة","دار السلام","جرجا","جهينة الغربية","ساقلته","طما","طهطا","الكوثر","العسيرات","أخميم الجديدة","سوهاج الجديدة"]], ["قنا",["صحراء قنا","قنا","أبو طشت","أرمنت","إسنا","دشنا","قوص","نجع حمادى","نقادة","فرشوط","قفط","الوقف","قنا الجديدة"]], ["أسوان",["أسوان","أدفو","كوم امبو","نصر","دراو","أبوسنبل","أسوان الجديدة","توشكى الجديدة"]], ["مدينة الأقصر",["الأقصر","شرطة طيبة"]], ["البحر الأحمر",["أول الغردقة","القصير","سفاجا","مرسى علم","رأس غارب","شلاتين","حلايب","ثان الغردقة"]], ["الوادى الجديد",["الواحات الخارجة","الوحات الداخلة","الفرافرة","باريس"]], ["مطروح",["مرسى مطروح","الحمام","السلوم","الضبعة","سيدى برانى","سيوة","مارينا العلمين السياحية","الساحل الشمالى-جزء"]], ["شمال سيناء",["أول العريش","ثان العريش","ثالث العريش","رابع العريش","بئر العبد","الحسنة","نخل","الشيخ زويد","رفح","رمانة","القسيمة"]], ["جنوب سيناء",["الطور","رأس سدر","أبو رديس","سانت كاترين","شرم الشيخ","دهب","نويبع","طابا"]]]],
+  ["SA","السعودية","المنطقة","المحافظة",[["عسير",["أبها","خميس مشيط","بيشة","النماص","محايل عسير","ظهران الجنوب","تثليث","سراة عبيدة","رجال ألمع","بلقرن","أحد رفيدة","المجاردة","البرك","بارق","تنومة","طريب","الحرجة"]], ["الباحة",["الباحة","بلجرشي","المندق","المخواة","قلوة","العقيق","القرى","غامد الزناد","الحجرة","بني حسن"]], ["الحدود الشمالية",["عرعر","رفحاء","طريف","العويقيلة"]], ["الجوف",["سكاكا","القريات","دومة الجندل","طبرجل"]], ["المدينة المنورة",["المدينة المنورة","ينبع","العلا","المهد","الحناكية","بدر","خيبر","العيص","وادي الفرع"]], ["القصيم",["بريدة","عنيزة","الرس","المذنب","البكيرية","البدائع","الأسياح","النبهانية","الشماسية","عيون الجواء","رياض الخبراء","عقلة الصقور","ضرية","أبانات"]], ["الرياض",["الرياض","الدرعية","الخرج","الدوادمي","المجمعة","القويعية","الأفلاج","وادي الدواسر","الزلفي","شقراء","حوطة بني تميم","عفيف","الغاط","السليل","ضرما","المزاحمية","رماح","ثادق","حريملاء","الحريق","مرات","الرين","الدلم"]], ["الشرقية",["الدمام","الأحساء","حفر الباطن","الجبيل","القطيف","الخبر","الخفجي","رأس تنورة","بقيق","النعيرية","قرية العليا","العديد","البيضاء"]], ["حائل",["حائل","بقعاء","الغزالة","الشنان","الحائط","السليمي","الشملي","موقق","سميراء"]], ["جازان",["جازان","صبيا","أبو عريش","صامطة","بيش","الدرب","الحرث","ضمد","الريث","فرسان","الدائر","العارضة","أحد المسارحة","العيدابي","فيفاء","الطوال","هروب"]], ["مكة المكرمة",["مكة المكرمة","جدة","الطائف","القنفذة","الليث","رابغ","خليص","الخرمة","رنية","تربة","الجموم","الكامل","المويه","ميسان","أضم","العرضيات","بحرة"]], ["نجران",["نجران","شرورة","حبونا","بدر الجنوب","يدمة","ثار","خباش"]], ["تبوك",["تبوك","الوجه","ضباء","تيماء","أملج","حقل","البدع"]]]],
+  ["AE","الإمارات","الإمارة","المدينة",[["أبوظبى",["أبوظبي","أبو الأبيض","بوابة أبوظبي","العين","العجبان","الاريام","الدانة","الفقع","المرفأ","الشامخة","الشويب","اليحر","بني ياس","دلما","غياثي","حبشان","خليفة","C مدينة خليفة","واحة ليوا","زايد","مروح","مصدر","محمد بن زايد","مصفح","نهيل","الرويس","شخبوط","السلع","سويحان"]], ["دبى",["العوير","الخوانيج","الليسيلي","القوز","الراس","الروية","الشندغة","العرب","سيتي ووك","ديرة","التنين","دبي","دبي فستيفال سيتي","دبي للجولف","دبي الطبية","دبي الصناعية","دبي للإنترنت","دبي للإعلام","دبي للإنتاج","دبي الرياضية","دبي للاستوديوهات","دبي المستدامة","إكسبو","القرية العالمية","حتا","المدينة العالمية","الجداف","جبل علي","جميرا","لهباب","معيصم","مردف","محمد بن راشد"]], ["الشارقة",["البطائح","الحمرية","المدام","الذيد","دبا الحصن","كلباء","خورفكان","مليحة","الشارقة","الزبارة"]], ["عجمان",["عجمان","المنامة","مصفوت"]], ["أم القيوين",["الراعفة","الراشدية","السلمة","فلج المعلا","أم القيوين"]], ["رأس الخيمة",["اذن","الحمرانية","الجزيرة الحمراء","الجير","القور","القسيدات","الرامس","أعسمة","الدقداقة","غليلة","الغيل","الحويلات","خت","خور خوير","مسافي","رأس الخيمة","شعم","وادي شحة"]], ["الفجيرة",["البدية","البثنة","الحلاه","ضدنا","دبا الفجيرة","الفجيرة","مربح","قدفع","وادي الغب"]]]],
+  ["KW","الكويت","المحافظة","المنطقة",[["الاحمدي",["ابو حليفة","علي صباح السالم","فهد الاحمد","الاحمدي","الاحمدي 2 - المنتزه القومي","الاحمدي 2 - شرق الأحمدي","الاحمدي 2 - واره","الاحمدي 2 - الجعيدان","الاحمدي 2 - المقوع","الاحمدي 2 - ميناء عبدالله","الاحمدي 2 - الجليعة","الاحمدي 2 - بنيدر","الاحمدي 2 - الخيران (1)","الاحمدي 2 - الخيران (2)","الاحمدي 2 - الخيران (3)","الاحمدي 2 - الخيران (4)","الاحمدي 2 - الخيران (5)","الظهر","الفحيحيل الصناعية","الفحيحيل","الفنطاس","هدية","جابر العلي","الخيران","المهبولة","المنقف","المقوع","العقيلة","الرقة","صباح الاحمد البحرية","صباح الاحمد","الصباحية","جنوب الصباحية","الوفرة","وارة","الزور"]], ["الجهراء",["العبدلي","المطلاع التجاري","المطلاع","الروضتين","السالمي","الجهراء","النعيم","النسيم","العيون","القصر","الواحه","بوبيان","جابر الاحمد","سعد العبدالله","سعد العبدالله الجنوبي","سعد العبدالله الجنوبي التجاري","الصليبية","تيماء","ام العيش","وربة"]], ["العاصمة",["عبدالله السالم","الدوحه","بنيد القار","الدعية","الدسمة","دسمان","العديلية","الفيحاء","فيلكا","جزيرة كبر","جزيرة أم المرادم","جزيرة قاروه","جزيرة مسكان","جزيرة عوهة","كيفان","الخالدية","المنصورية","مرقاب","النهضة","النزهة","القادسية","القيروان","قبلة","غرناطة","قرطبة","الروضة","الصفاة","الشامية","الشرق","الشويخ ب","الشويخ الصناعية","السوق الداخلي","الصليبيخات","السره","ام صدة","الوطية","اليرموك"]], ["الفروانية",["العارضية","عبدالله المبارك","ابرق خيطان","الرحاب","الاندلس","اشبيلية","الفروانية","الفردوس","جليب الشيوخ","كبد","العمرية","الري","الرقعي","صباح الناصر","الشدادية","جنوب عبدالله المبارك","خيطان الجنوبي"]], ["حولي",["السلام","الشعب البحري","الشهداء","بيان","البدع","حولي","حطين","الجابرية","المدائن","مبارك العبدالله","مشرف","الراس","الرميثية","السالمية","سلوى","الشعب","الصديق","الزهراء"]], ["مبارك الكبير",["أبو فطيرة","أبو الحصانية","العدان","القرين","القصور","الفنيطيس","المسايل","مبارك الكبير","صباح السالم أ","صباح السالم ب","صباح السالم ج","صبحان"]]]],
+  ["QA","قطر","البلدية","المنطقة",[["الظعاين",["جبل ثعيلب","لعبيب"]], ["الخور و الذخيرة",["سميسمة","الذخيرة","الغويرية"]], ["الريان",["الغرافة","اللقطة","الريان الجديد","فريج الأمير","فريج السودان","فريج العسيري","مبيريك","الكرعانة","أبو سمرة","سودا نثيل"]], ["الشمال",["فويرط","أبوظلوف","الرويس"]], ["الشيحانية",["العطورية","لجملية","الشيحانية","روضة راشد","أم باب","النصرانية","دخان"]], ["الوكرة",["الوكرة","الثمامة","مسيعيد","منطقة مسيعيد الصناعية","شقرا","الخرارة","العديد"]], ["الدوحه",["الجسرة","البدع","فريج محمد بن جاسم","مشيرب","النجادة","الغانم العتيق","السوق","فريج عبد العزيز","الدوحة الجديدة","الرفاع","السلطة","المنطقة","وادي السيل","رميلة","فريج بن محمود","روضة الخيل","المنصورة","نجمة","أم غويلينة","الخليفات","راس بو عبود","دحيل","أم لخبا","خليفة الشمالية","المرخية","خليفة الجنوبية","فريج كليب","المسيلة","فريج بن عمران","السد","السلطة الجديدة","نعيجة","الهلال","المطار العتيق","الثمامة","مطار الدوحة الدولي","مطار حمد الدولي","المنطقة الصناعية","السوق المركزي","الدفنة","عنيزة","لجبيلات","حزم المرخية","جليعة"]], ["ام صلال",["الخريطيات"]]]],
+  ["BH","البحرين","المحافظة","المنطقة",[["العاصمة",["المنامة","الجفير","السيف","السنابس","كرباباد","الماحوز","عذاري","أم الحصم","الحورة","القضيبية","الزنج","السلمانية"]], ["المحرق",["المحرق","عراد","حالة بوماهر","الحد","بوشهري","الدير","قلالي","سماهيج"]], ["الشمالية",["حمد","البديع","جدحفص","المقشع","الدراز","بني جمرة","كرزكان","دمستان","عيسى","سار","جنوسان","باربار"]], ["الجنوبية",["الرفاع","عوالي","الزلاق","سترة","جزر حوار","عسكر","جو","الدور"]]]],
+  ["OM","عمان","المحافظة","الولاية",[["الداخلية",["سمائل","بدبد","نزوى","الحمراء","بهلا","منح","إزكي","أدم"]], ["شمال الباطنة",["الخابورة","صحم","صحار","لوى","شناص","السويق"]], ["جنوب الباطنة",["بركاء","المصنعة","الرستاق","العوابي","وادي المعاول","نخل"]], ["البريمي",["البريمي","محضة","السنينة"]], ["الظاهرة",["عبري","ضنك","ينقل"]], ["الوسطى",["هيما","محوت","الدقم","الجازر"]], ["شمال الشرقية",["وادي بني خالد","دماء والطائيين","القابل","إبرا","المضيبي","بدية"]], ["جنوب الشرقية",["صور","جعلان بني بوحسن","جعلان بني بوعلي","الكامل والوافي","مصيرة"]], ["ظفار",["شليم وجزر الحلانيات","سدح","مرباط","طاقة","صلالة","رخيوت","ضلكوت","ثمريت","المزيونة","مقشن"]], ["مسندم",["مدحاء","دبا","خصب","بخا"]], ["مسقط",["مسقط","مطرح","بوشر","السيب","العامرات","قريات"]]]],
+  ["YE","اليمن","المحافظة","المديرية",[["ابين",["احور","المحفد","الوضيع","جيشان","خنفر","لودر","موديه","رصد","سرار","سباح","زنجبار"]], ["الضالع",["الضالع","الازارق","الحصين","الحشاء","الشعيب","دمت","جحاف","جبن","قعطبه"]], ["عدن",["البريقه","المنصوره","المعلا","الشيخ عثمان","التواهي","دار سعد","خور مكسر","صيره"]], ["البيضاء",["العرش","البيضاء","الملاجم","القريشيه","الرياشيه","السواديه","الصومعه","الشريه","الطفه","الزاهر","ذي ناعم","مسوره","مكيراس","ناطع","نعمان","رداع","ردمان","صباح","ولدربيع"]], ["الحديده",["الضحى","الدريهمي","الحالي","الحوك","الحجيله","الجراحي","الخوخه","المنصوريه","المراوعه","المغلاف","الميناء","المنيره","القناوص","اللحيه","الصليف","السخنه","التحيتا","الزيديه","الزهره","باجل","بيت الفقيه","برع","حيس","جبل راس","كمران","زبيد"]], ["الجوف",["الغيل","الحزم","الحميدات","الخلق","المصلوب","المطمه","المتون","الزاهر","برط العنان","خب و الشعف","خراب المراشى","رجوزه"]], ["المهره",["الغيظه","المسيله","حصوين","حات","حوف","منعر","قشن","سيحوت","شحن"]], ["المحويت",["الخبت","المحويت","الرجم","الطويله","بني سعد","حفاش","ملحان","شبام كوكبان"]], ["عمران",["العشه","المدان","عمران","السود","السوده","بني صريم","ذيبين","ظليمة حبور","عيال سريح","حرف سفيان","حوث","جبل عيال يزيد","خمر","خارف","مسور","قفلة عذر","ريده","شهاره","صوير","ثلاء"]], ["ذمار",["الحداء","المنار","عنس","ضوران انس","ذمار","جبل الشرق","جهران","مغرب عنس","ميفعة عنس","عتمه","وصاب العالي","وصاب السافل"]], ["حضرموت",["الديس","الضليعه","العبر","المكلا","القف","القطن","عمد","الريدة وقصيعر","السوم","الشحر","بروم ميفع","دوعن","غيل باوزير","غيل بن يمين","حجر","حجر الصيعر","حريضه","رخيه","رماه","ساه","سيئون","شبام","تريم","ثمود","وادي العين","يبعث","زمخ ومنوخ"]], ["حجه",["عبس","افلح اليمن","افلح الشام","الجميمه","المغربه","المحابشه","المفتاح","الشغادره","الشاهل","اسلم","بكيل المير","بني العوام","بني قيس الطور","حجه","حرض","حيران","خيران المحرق","كعيدنه","كحلان عفار","كحلان الشرف","كشر","مبين","ميدي","مستباء","نجره","قفل شمر","قاره","شرس","وضره","وشحه"]], ["اب",["الظهار","المخادر","المشنه","العدين","القفر","النادره","الرضمه","السبره","السده","السياني","الشعر","بعدان","ذي السفال","فرع العدين","حزم العدين","حبيش","اب","جبله","مذيخره","يريم"]], ["لحج",["الحد","الحوطه","المضاربة و العاره","المفلحي","الملاح","المقاطره","المسيمير","القبيطه","حبيل جبر","حالمين","ردفان","تبن","طور الباحه","يافع","يهر"]], ["مارب",["العبديه","الجوبه","بدبده","حريب","حريب القرامش","جبل مراد","مارب","مدغل الجدعان","ماهليه","مجزر","رغوان","رحبه","صرواح"]], ["ريمه",["الجعفريه","الجبين","السلفيه","بلاد الطعام","كسمه","مزهر"]], ["صعده",["الظاهر","الحشوه","الصفراء","باقم","غمر","حيدان","كتاف والبقع","مجز","منبه","قطابر","رازح","صعده","سحار","ساقين","شداء"]], ["صنعاء",["الحيمة الداخليه","الحيمة الخارجيه","الحصن","ارحب","الطيال","بني ضبيان","بني حشيش","بني مطر","بلاد الروس","همدان","جحانه","خولان","مناخه","نهم","صعفان","سنحان وبني بهلول"]], ["امانة العاصمه",["الوحده","السبعين","الصافيه","التحرير","الثوره","ازال","بني الحارث","معين","صنعاء القديمه","ضواحي الامانة همدان","ضواحي الامانة سنحان وبني بهلول","شعوب"]], ["شبوه",["الروضه","عرماء","الصعيد","الطلح","عتق","عين","بيحان","دهر","حبان","حطيب","جردان","مرخة العليا","مرخة السفلى","ميفعه","نصاب","عسيلان","رضوم"]], ["سقطرى",["حديبو","قلنسية وعبد الكوري"]], ["تعز",["المعافر","المخاء","المواسط","المسراخ","المظفر","القاهره","الوازعيه","الصلو","الشمايتين","التعزيه","باب المندب","خدير","حيفان","جبل حبشي","مقبنه","مشرعة وحدنان","ماويه","موزع","صبر الموادم","صاله","سامع","شرعب الرونه","شرعب السلام"]]]],
+  ["JO","الأردن","المحافظة","البلدية",[["عمّان",["أمانة عمان الكبرى","ناعور","أم البساتين","حسبان","مرج الحمام","سحاب","الجيزة","العامرية","الموقر","أم الرصاص","مخيم الطالبية*"]], ["البلقاء",["السلط الكبرى","الشونة الوسطى","دير علا","عين الباشا","العارضة","معدي","سويمة","الفحيص","ماحص","مخيم البقعة*"]], ["الزرقاء",["الزرقاء","الرصيفة","بيرين","الضليل","الحلابات","الهاشمية","الازرق","مخيم حطين, مريجيب الفهود, المخيزن الغربية*"]], ["مادبا",["مادبا الكبرى","لب ومليح","ذيبان الجديدة","جبل بني حميدة"]], ["إربد",["اربد الكبرى","غرب اربد","الرمثا الجديدة","سهل حوران","خالد بن الوليد","اليرموك الجديدة","الكفارات","الشعلة","السرو","الطيبة الجديدة","الوسطية","دير أبي سعيد الجديدة","رابية الكورة","برقش","معاذ بن جبل","طبقة فحل","شرحبيل بن حسنة","المزار الجديدة","مخيم الشهيد عزمي المفتي(الحصن)*"]], ["المفرق",["المفرق الكبرى","رحاب الجديدة","بلعما الجديدة","الزعتري والمنشية","حوشا الجديدة","الباسلية","الخالدية","سما السرحان","الامير الحسين بن عبدالله","أم الجمال الجديدة","صبحا والدفيانه","منشية بني حسن","ام القطين والمكيفته","دير الكهف الجديدة","الصالحية ونايفة","الرويشد الجديدة","بني هاشم","الصفاوي","مخيم الزعتري*"]], ["جرش",["جرش الكبرى","المعراض","باب عمان","النسيم","برما","مخيم سوف، مخيم غزه*"]], ["عجلون",["عجلون الكبرى","كفرنجه الجديدة","الجنيد","الشفا","العيون"]], ["الكرك",["الكرك الكبرى","عي","مؤتة  والمزار","شيحان","طلال الجديدة","عبد الله بن رواحه","مؤاب الجديدة","الاغوار الجنوبية","القطرانة","السلطاني"]], ["الطفيلة",["الطفيلة الكبرى","بصيرا","القادسية","الحسا"]], ["معان",["إقليم البتراء","معان","الحسينيه الجديدة","الجفر","إيل الجديدة","الشراه","الأشعري","الشوبك الجديدة"]], ["العقبة",["إقليم العقبة","قطر و رحمة","القويرة الجديدة","حوض الديسة","فريقره وفينان","وادي عربه"]]]],
+  ["LB","لبنان","المحافظة","القضاء",[["بيروت",["بيروت"]], ["البقاع",["راشيا","البقاع الغربي","زحلة"]], ["جبل لبنان",["عاليه","بعبدا","الشوف","جبيل","كسروان","المتن"]], ["النبطية",["بنت جبيل","حاصبيا","مرجعيون","النبطية"]], ["الشمال",["البترون","بشري","الكورة","المنية الضنية","طرابلس","زغرتا"]], ["الجنوب",["صيدا","جزين","صور"]], ["عكار",["عكار"]], ["بعلبك - الهرمل",["بعلبك","الهرمل"]]]],
+  ["SY","سوريا","المحافظة","المنطقة",[["دمشق",["دمشق"]], ["حلب",["جبل سمعان","الباب","عفرين","اعزاز","منبج","عين العرب","السفيرة","جرابلس"]], ["ريف دمشق",["ريف دمشق","دوما","القطيفة","التل","يبرود","النبك","الزبداني","قطنا","داريا"]], ["حمص",["حمص","القصير","تلكلخ","الرستن","تدمر","المخرم"]], ["حماة",["حماة","السقيلبية","السلمية","مصياف","محردة"]], ["اللاذقية",["اللاذقية","جبلة","الحفة","القرداحة"]], ["إدلب",["إدلب","معرة النعمان","حارم","جسر الشغور","أريحا"]], ["الحسكة",["الحسكة","القامشلي","المالكية","رأس العين"]], ["دير الزور",["دير الزور","البوكمال","الميادين"]], ["طرطوس",["طرطوس","بانياس","صافيتا","دريكيش","الشيخ بدر","القدموس"]], ["الرقة",["الرقة","تل أبيض","الثورة"]], ["درعا",["درعا","الصنمين","ازرع"]], ["السويداء",["السويداء","صلخد","شهبا"]], ["القنيطرة",["القنيطرة","فيق"]]]],
+  ["IQ","العراق","المحافظة","القضاء",[["الانبار",["الفلوجة","القائم","الرمادي","الرطبة","عنه","حديثة","هيت"]], ["البصرة",["ابي الخصيب","البصرة","الفاو","المدينة","القرنة","الزبير","شط العرب"]], ["المثنى",["الخضر","الرميثة","السلمان","السماوة"]], ["النجف",["الكوفة","المناذرة","النجف"]], ["القادسية",["عفك","الديوانية","الحمزة","الشامية"]], ["السليمانية",["السليمانية","جمجمال","دربندخان","دوكان","حلبجة","كلار","بنجوين","بشدر","رانية","شهربازار"]], ["بابل",["الهاشمية","الحلة","المحاويل","المسيب"]], ["بغداد",["الاعظمية","الكاظمية","الكرخ","المدائن","المحمودية","الرصافة","الثورة"]], ["دهوك",["العمادية","دهوك","سميل","زاخو"]], ["ديالى",["الخالص","المقدادية","مندلي","بعقوبة","خانقين","كفري"]], ["اربيل",["الزيبار","اربيل","كويسنجق","مخمور","راوندوز","شقلاوة"]], ["كربلاء",["عين التمر","الهندية","كربلاء"]], ["كركوك",["الحويجة","داقوق","دبس","كركوك"]], ["ميسان",["العمارة","علي الغربي","الكحلاء","الميمونة","المجر الكبير","قلعة صالح"]], ["نينوى",["عقرة","البعاج","الحمدانية","الحضر","الموصل","الشيخان","سنجار","تلعفر","تلكيف"]], ["صلاح الدين",["الدور","الشرقاط","بيجي","بلد","سامراء","تكريت","طوز خورماتو"]], ["ذي قار",["الجبايش","الرفاعي","الشطرة","الناصرية","سوق الشيوخ"]], ["واسط",["الحي","الكوت","النعمانية","الصويرة","بدرة"]]]],
+  ["PS","فلسطين","المنطقة","المحافظة",[["قطاع غزة",["شمال غزة","غزة","دير البلح","خان يونس","رفح"]], ["الضفة الغربية",["جنين","طوباس","طولكرم","نابلس","قلقيلية","سلفيت","رام الله والبيرة","أريحا والأغوار","القدس","بيت لحم","الخليل"]]]],
+  ["LY","ليبيا","الشعبية","البلدية",[["درنه",["ام الرزم","درنة","القبة","القيقب","الأبرق"]], ["المرج",["جردس العبيد","المرج","الساحل"]], ["بنغازي",["الأبيار","توكرة","سلوق","بنغازي","قمينس"]], ["طبرق",["امساعد","بير الأشهب","الجغبوب","طبرق"]], ["اجدابيا",["إجخرة","جالو","أوجلة","اجدابيا","مرادة"]], ["الجبل الاخضر",["شحات","البيضاء"]], ["الكفرة",["الكفرة","تازربو"]], ["سرت",["خليج السدرة","هراوة","سرت"]], ["نالوت",["غدامس","الحرابة","كاباو","الحوامد","نالوت","وازن","درج","باطن الجبل"]], ["المرقب",["الخمس","مسلاتة","قصر الأخيار","القره بولي","ترهونة","سوق الجمعة"]], ["طرابلس",["تاجوراء","عين زارة","طرابلس","ابوسليم","حي الأندلس"]], ["الجفارة",["سيدي السايح","سوق الخميس","قصر بن غشير","السبيعة","سواني بن آدم","جنزور","العزيزية","الماية","الزهراء","مشاشية"]], ["الزاوية",["الزاوية","صرمان","غرب الزاوية","الزاوية جنوب","ظاهر الجبل"]], ["مصراته",["مصراتة","تاورغاء","زليتن","بني وليد"]], ["زوارة",["العجيلات","صبراتة","زوارة","الجميل","رقدالين","زلطن"]], ["الجبل الغربي",["نسمة","الزنتان","الأصابعة","القلعة","يفرن","غريان","ككلة","الرجبان","جادو","الرحيبات","قواليش","الرياينة","الشقيقة","الشرقية","الشويريف","مزدة"]], ["الجفرة",["الجفرة"]], ["وادى الشاطئ",["براك الشاطئ","إدري الشاطئ"]], ["سبها",["سبها","القرضة الشاطئ","البوانيس"]], ["اوباري",["بنت بية","البريقة","الغريفة","أوباري"]], ["غات",["غات"]], ["مرزق",["القطرون","تراغن","مرزق","وادي عتبة"]]]],
+  ["TN","تونس","الولاية","المعتمدية",[["تونس",["قرطاج","المدينة","باب البحر","باب سويقة","العمران","العمران الاعلى","التحرير","المنزه","حي الخضراء","باردو","السيجومي","الزهور","الحرائرية","سيدي حسين","الوردية","الكبارية","سيدي البشير","جبل الجلود","حلق الوادي","الكرم","المرسى"]], ["أريانة",["اريانة المدينة","سكرة","روّاد","قلعة الأندلس","سيدي ثابت","حي التضامن","المنيهلة"]], ["بن عروس",["بن عروس","المدينة الجديدة","المروج","حمام الأنف","حمام الشط","بومهل البساتين","الزهراء","رادس","مقرين","المحمدية","فوشانة","مرناق"]], ["منوبة",["منوبة","دوار هيشر","وادي الليل","المرناقية","برج العامري","الجديدة","طبربة","البطان"]], ["نابل",["نابل","دار شعبان الفهري","بني خيار","قربة","منزل تميم","الميدة","قليبية","حمام الأغزاز","الهوارية","تاكلسة","سليمان","منزل بوزلفة","بني خلاد","قرمبالية","بوعرقوب","الحمامات"]], ["زغوان",["زغوان","الزريبة","بئر مشارقة","الفحص","الناظور","صواف"]], ["بنزرت",["بنزرت الشمالية","جرزونة","بنزرت الجنوبية","سجنان","جومين","ماطر","غزالة","منزل بورقيبة","تينجة","أوتيك","غار الملح","منزل جميل","العالية","راس الجبل"]], ["باجة",["باجة الشمالية","باجة الجنوبية","عمدون","نفزة","تبرسق","تيبار","تستور","قبلاط","مجاز الباب"]], ["جندوبة",["جندوبة","جندوبة الشمالية","بوسالم","طبرقة","عين دراهم","فرنانة","غار الدماء","وادي مليز","بلطة بوعوان"]], ["الكاف",["الكاف الغربية","الكاف الشرقية","نبر","ساقية سيدي يوسف","تاجروين","قلعة سنان","القلعة الخصباء","الجريصة","القصور","الدهماني","السرس"]], ["سليانـــة",["سليانة الشمالية","سليانة الجنوبية","بوعرادة","قعفور","الكريب","بورويس","مكثر","الروحية","كسرى","برقو","العروسة"]], ["سوسة",["سوسة المدينة","سوسة الرياض","سوسة جوهرة","سوسة سيدي عبد الحميد","حمام سوسة","اكودة","القلعة الكبرى","سيدي بوعلي","هرقلة","النفيضة","بوفيشة","كندار","سيدي الهاني","مساكن","القلعة الصغرى","الزاوية - القصيبة - الثريات"]], ["المنستير",["المنستير","الوردانين","الساحلين","زرمدين","بني حسان","جمال","بنبلة","المكنين","البقالطة","طبلبة","قصر هلال","قصيبة المديوني","صيادة - لمطة - بوحجر"]], ["المهدية",["المهدية","بومرداس","أولاد شامخ","شربان","هبيرة","السواسي","الجم","الشابة","ملولش","سيدي علوان","قصور الساف"]], ["صفاقس",["صفاقس المدينة","صفاقس الغريبة","ساقية الزيت","ساقية الدائر","صفاقس الجنوبية","طينة","عقارب","جبنيانة","العامرة","الحنشة","منزل شاكر","الغريبة","بئر علي بن خليفة","الصخيرة","المحرس","قرقنة"]], ["القيروان",["القيروان الشمالية","القيروان الجنوبية","الشبيكة","السبيخة","الوسلاتية","حفوز","العلاء","حاجب العيون","نصر اللّه","الشراردة","بوحجلة"]], ["القصرين",["القصرين الشمالية","القصرين الجنوبية","الزهور","حاسي الفريد","سبيطلة","سبيبة","جدليان","العيون","تالة","حيدرة","فوسانة","فريانة","ماجل بلعباس"]], ["سيدي بوزيد",["سيدي بوزيد الغربية","سيدي بوزيد الشرقية","جلمة","سبالة أولاد عسكر","بئر الحفي","سيدي علي بن عون","منزل بوزيان","المكناسي","سوق الجديد","المزونة","الرقاب","أولاد حفوز"]], ["قابس",["قابس المدينة","قابس الغربية","قابس الجنوبية","غنوش","المطوية","منزل الحبيب","الحامة","مطماطة","مطماطة الجديدة","مارث"]], ["مدنين",["مدنين الشمالية","مدنين الجنوبية","بني خداش","بنقردان","جرجيس","جربة حومة السوق","جربة ميدون","جربة أجيم","سيدي مخلوف"]], ["تطاوين",["تطاوين الشمالية","تطاوين الجنوبية","الصمار","بئر الأحمر","غمراسن","ذهيبة","رمادة"]], ["قفصة",["قفصة الشمالية","سيدي عيش","القصر","قفصة الجنوبية","أم العرائس","الرديف","المتلوي","المضيلة","القطار","بلخير","السند"]], ["توزر",["توزر","دقاش","تمغزة","نفطة","حزوة"]], ["قبلي",["قبلي الجنوبية","قبلي الشمالية","سوق الأحد","دوز الشمالية","دوز الجنوبية","فوار"]]]],
+  ["DZ","الجزائر","الولاية","الدائرة",[["أدرار",["أدرار","أولف","فنوغيل","رقان","تسابيت","زاوية كنتة"]], [" الشلف",["أبو الحسن","عين مران","بني حواء","بوقادير","الشلف","الكريمية","المرسى","وادي الفضة","أولاد بن عبد القادر","أولاد فارس","تاوقريت","تنس","الزبوجة"]], ["الأغواط",["أفلو","عين ماضي","بريدة","الغيشة","قتلة سيدي سعيد","حاسي الرمل","قصر الحيران","الأغواط","وادي مرة","سيدي مخلوف"]], ["أم البواقي",["عين ببوش","عين البيضاء","عين فكرون","عين كرشة","عين مليلة","الضلعة","فكيرينة","قصر الصباحي","مسكيانة","أم البواقي","سيقوس","سوق نعمان"]], ["باتنة",["عين جاسر","عين التوتة","أريس","بريكة","باتنة","بوزينة","الشمرة","الجزار","المعذر","إشمول","منعة","مروانة","نقاوس","أولاد سي سليمان","رأس العيون","سقانة","سريانة","تازولت","ثنية العابد","تيمقاد","تكوت"]], [" بجاية",["أدكار","أقبو","أميزور","أوقاس","برباشة","بجاية","بني معوش","شميني","درقينة","القصر","إفري أوزلاقن","إغيل علي","خراطة","صدوق","سيدي عيش","سوق الإثنين","تازملت","تيشي","تيمزريت"]], ["بسكرة",["بسكرة","جمورة","القنطرة","الوطاية","فوغالة","مشونش","أورلال","سيدي عقبة","طولقة","زريبة الوادي"]], ["بشار",["العبادلة","بشار","بني ونيف","القنادسة","لحمر","تبلبالة","تاغيت"]], ["البليدة",["البليدة","بوفاريك","بوقرة","بوعينان","العفرون","الأربعاء","مفتاح","موزاية","وادي العلايق","أولاد يعيش"]], ["البويرة",["عين بسام","بشلول","بئر غبالو","برج أوخريص","البويرة","الهاشمية","الحيزر","القادرية","الأخضرية","مشد الله","سوق الخميس","سور الغزلان"]], ["تمنراست",["سيلت","تمنراست","تاظروك"]], ["تبسة",["بئر العاتر","بئر مقدم","الشريعة","العوينات","الكويف","الماء الابيض","العقلة","مرسط","نقرين","الونزة","أم علي","تبسة"]], ["تلمسان",["عين تالوت","باب العسة","بني بوسعيد","بني سنوس","بن سكران","شتوان","فلاوسن","الغزوات","الحناية","هنين","مغنية","منصورة","مرسى بن مهيدي","ندرومة","أولاد ميمون","الرمشي","صبرة","سبدو","سيدي الجيلالي","تلمسان"]], ["تيارت",["عين الذهب","عين كرمس","دحموني","فرندة","حمادية","قصر الشلالة","مهدية","مشرع الصفا","مدروسة","مغيلة","وادي ليلي","رحوية","السوقر","تيارت"]], ["تيزي وزو",["عين الحمام","عزازقة","أزفون","بني دوالة","بني يني","بوغني","بوزقن","ذراع بن خدة","ذراع الميزان","إفرحونان","الأربعاء ناث إيراثن","معاتقة","ماكودة","مقلع","واسيف","واضية","واقنون","تيقزيرت","تيزي غنيف","تيزي وزو","تيزي راشد"]], ["الجزائر",["باب الوادي","براقي","بئر مراد رايس","بئر توتة","بوزريعة","الشراقة","الدار البيضاء","الدرارية","الحراش","حسين داي","الرويبة","سيدي امحمد","زرالدة"]], ["الجلفة",["عين الإبل","عين وسارة","بيرين","الشارف","دار الشيوخ","الجلفة","الادريسية","فيض البطمة","حد الصحاري","حاسي بحبح","مسعد","سيدي لعجال"]], ["جيجل",["الشقفة","جيملة","العنصر","العوانة","الميلية","جيجل","السطارة","سيدي معروف","الطاهير","تاكسنة","زيامة منصورية"]], ["سطيف",["عين أرنات","عين أزال","عين الكبيرة","عين ولمان","عموشة","بابور","بني عزيز","بني ورتيلان","بئر العرش","بوعنداس","بوقاعة","جميلة","العلمة","قنزات","قجال","حمام قرقور","حمام السخنة","ماوكلان","صالح باي","سطيف"]], ["سعيدة",["عين الحجر","الحساسنة","أولاد ابراهيم","سعيدة","سيدي بوبكر","يوب"]], ["سكيكدة",["عين قشرة","عزابة","بن عزوز","القل","الحدائق","الحروش","أولاد عطية","أم الطوب","رمضان جمال","سيدي مزغيش","سكيكدة","تمالوس","الزيتونة"]], ["سيدي بلعباس",["عين البرد","بن باديس","مرحوم","مرين","مصطفى بن ابراهيم","مولاي سليسن","راس الماء","سفيزف","سيدي علي بن يوب","سيدي علي بوسيدي","سيدي بلعباس","سيدي لحسن","تلاغ","تنيرة","تسالة"]], ["عنابة",["عين الباردة","عنابة","برحال","شطايبي","البوني","الحجار"]], ["قالمة",["عين حساينية","عين مخلوف","بوشقوف","قلعة بوصبع","قالمة","حمام دباغ","حمام النبايل","هيليوبوليس","خزارة","وادي الزناتي"]], ["قسنطينة",["عين عبيد","قسنطينة","الخروب","حامة بوزيان","ابن زياد","زيغود يوسف"]], ["المدية",["عين بوسيف","عزيز","بني سليمان","البرواقية","الشهبونية","شلالة العذاورة","العزيزية","العمارية","القلب الكبير","قصر البخاري","المدية","عوامري","أولاد عنتر","وزرة","سغوان","سي المحجوب","سيدي نعمان","السواقي","تابلاط"]], ["مستغانم",["عشعاشة","عين نويسي","عين تادلس","بوقيراط","حاسي ماماش","خير الدين","ماسرة","مستغانم","سيدي علي","سيدي لخضر"]], ["المسيلة",["عين الحجل","عين الملح","بن سرور","بوسعادة","شلال","جبل مساعد","حمام الضلعة","خبانة","مقرة","امجدل","المسيلة","أولاد دراج","أولاد سيدي ابراهيم","سيدي عيسى","سيدي عامر"]], ["معسكر",["عين فارس","عين فكان","عوف","بوحنيفية","البرج","غريس","الحشم","معسكر","المحمدية","عقاز","وادي الأبطال","وادي التاغية","سيق","تيغنيف","تيزي","زهانة"]], ["ورقلة",["البرمة","حاسي مسعود","انقوسة","ورقلة","سيدي خويلد"]], ["وهران",["عين الترك","أرزيو","بطيوة","بئر الجير","بوتليليس","السانية","قديل","وهران","وادي تليلات"]], ["البيض",["بوعلام","بوقطب","بوسمغون","بريزينة","شلالة","البيض","الأبيض سيدي الشيخ","رقاصة"]], ["إليزي",["إيليزي","إن أمناس"]], ["برج بوعريريج",["عين تاغروت","بئر قاصد علي","برج بوعريريج","برج الغدير","برج زمورة","جعافرة","الحمادية","المنصورة","مجانة","رأس الوادي"]], ["بومرداس",["بغلية","برج منايل","بودواو","بومرداس","دلس","يسر","خميس الخشنة","الناصرية","الثنية"]], ["الطارف",["بن مهيدي","البسباس","بوحجار","بوثلجة","الذرعان","القالة","الطارف"]], ["تندوف",["تندوف"]], ["تيسمسيلت",["عماري","برج بونعامة","برج الأمير عبد القادر","خميستي","لرجام","الأزهرية","ثنية الاحد","تيسمسيلت"]], ["الوادي",["البياضة","الدبيلة","الوادي","قمار","حاسي خليفة","المقرن","اميه وانسة","الرقيبة","الرباح","الطالب العربي"]], ["خنشلة",["عين الطويلة","بابار","بوحمامة","ششار","الحامة","قايس","خنشلة","أولاد رشاش"]], ["سوق أهراس",["بئر بوحوش","الحدادة","مداوروش","المشروحة","المراهنة","أولاد إدريس","أم العظايم","سدراتة","سوق أهراس","تاورة"]], ["تيبازة",["أحمر العين","بواسماعيل","شرشال","الداموس","فوكة","قوراية","حجوط","القليعة","سيدي أعمر","تيبازة"]], ["ميلة",["عين البيضاء أحريش","بوحاتم","شلغوم العيد","فرجيوة","القرارم قوقة","ميلة","وادي النجاء","الرواشد","سيدي مروان","تاجنانت","تسدان حدادة","التلاغمة","ترعي باينان"]], ["عين الدفلة",["عين الدفلى","عين الاشياخ","بطحية","برج الأمير خالد","بومدفع","جليدة","جندل","العبادية","العامرة","العطاف","حمام ريغة","خميس","مليانة","الروينة"]], ["النعامة",["عين الصفراء","عسلة","المشرية","مكمن بن عمار","مغرار","النعامة","سفيسيفة"]], ["عين تيموشنت",["عين الكيحل","عين الأربعاء","عين تموشنت","بني صاف","العامرية","المالح","حمام بوحجر","ولهاصة الغرابة"]], ["غرداية",["بريان","بونورة","ضاية بن ضحوة","القرارة","غرداية","المنصورة","متليلي","زلفانة"]], ["غليزان",["عين طارق","عمي موسى","جديوية","الحمادنة","المطمر","مازونة","منداس","وادي رهيو","الرمكة","غليزان","سيدي أمحمد بن علي","يلل","زمورة"]], ["تيميمون",["أوقروت","شروين","تيميمون","تنركوك"]], ["برج باجي مختار",["برج باجي مختار"]], ["أولاد جلال",["أولاد جلال","سيدي  خالد"]], ["بني عباس",["بني عباس","الواتة","إقلي","كرزاز","أولاد خضير"]], ["عين صالح",["إينغر","عين صالح"]], ["عين قزام",["عين قزام","تين زواتين"]], ["تقرت",["الحجيرة","المقارين","الطيبات","تماسين","تقرت"]], ["جانت",["جانت"]], ["المغير",["جامعة","المغير"]], ["المنيعة",["المنيعة","المنصورة"]]]],
+  ["MA","المغرب","الجهة","الإقليم",[["بني ملال - خنيفرة",["Azilal","Beni Mellal","Fquih Ben Saleh","Khenifra","Khouribga"]], ["الدار البيضاء - سطات",["Berrechid","El Jadida","Mediouna","Nouaceur","Casablanca","Mohammedia","Benslimane","Sidi Bennour","Settat"]], ["درعة - تافيلالت",["Ouarzazate","Errachidia","Midelt","Tinghir","Zagora"]], ["فاس - مكناس",["Fes","Meknes","El Hajeb","Ifrane","Boulemane","Moulay Yacoub","Sefrou","Taounate","Taza"]], ["كلميم - واد نون",["Assa Zag","Guelmim","Tan Tan","Sidi Ifni"]], ["مراكش - آسفي",["Al Haouz","Chichaoua","Essaouira","Marrakech","El Kelaat Es Sraghna","Safi","Youssoufia","Rhamna"]], ["الجهة الشرقية",["Oujda Angad","Berkane","Driouch","Figuig","Guercif","Jerada","Nador","Taourirt"]], ["الرباط - سلا -القنيطرة",["Skhirate Temara","Rabat","Sale","Kenitra","Khemisset","Sidi Kacem","Sidi Slimane"]], ["سوس - ماسة",["Agadir Ida Outanane","Chtouka Ait Baha","Inezgane Ait Melloul","Taroudant","Tata","Tiznit"]], ["طنجة - تطوان - الحسيمة",["Al Hoceima","Chefchaouen","Fahs Anjra","Larache","M diq Fnideq","Tangier Assilah","Ouezzane","Tetouan"]]]],
+  ["SD","السودان","الولاية","المحلية",[["إدارية أبيي",["إدارية أبيي"]], ["الجزيرة",["الحصاحيصا","الكاملين","المناقل","القرشي","جنوب الجزيرة","مدني الكبري","شرق الجزيرة","أم القري"]], ["النيل الأزرق",["الكرمك","الروصيرص","التضامن - ن ق","باو","الدمازين","قيسان","ود الماحي"]], ["وسط دارفور",["أزوم","بندسي","غرب جبل مرة","مكجر","شمال جبل مرة","أم دخن","وادي صالح","وسط جبل مرة","زالنجى"]], ["شرق دارفور",["أبو جابرة","أبو كارنكا","الضعين","عديلة","الفردوس","عسلاية","بحر العرب","شعيرية","يس"]], ["القضارف",["البطانة","الفاو","الفشقة","القلابات الغربية - كساب","المفازة","القريشة","الرهد","باسندة","قلع النحل","القلابات الشرقية","القضارف","وسط القضارف"]], ["كسلا",["حلفا الجديدة","كسلا","ريفى أروما","ريفى غرب كسلا","ريفى همش كوريب","ريفى كسلا","ريفى خشم القربة","ريفى نهر عطبرة","ريفى شمال الدلتا","ريفى تلكوك","ريفى ود الحليو"]], ["الخرطوم",["بحري","جبل أولياء","كرري","الخرطوم","شرق النيل","أمبدة","أم درمان"]], ["شمال دارفور",["الفاشر","الكومة","اللعيت","المالحة","السريف","الطويشة","الطينة","دار السلام","كبكابية","كلمندو","كرنوي","كتم","مليط","سرف عمرة","طويلة","أم برو","أم كدادة"]], ["شمال كردفان",["الرهد","بارا","جبرة الشيخ","غرب بارا","شيكان","سودري","أم دم حاج أحمد","أم روابة"]], ["الشمالية",["الدبة","البرقيق","القولد","دلقو","دنقلا","حلفا","مروي"]], ["البحر الأحمر",["عقيق","القنب","درديب","حلايب","هيا","جبيت المعادن","بورتسودان","سواكن","سنكات","طوكر"]], ["نهر النيل",["أبو حمد","الدامر","البحيرة","المتمة","عطبرة","بربر","شندي"]], ["سنار",["أبو حجار","الدالي","الدندر","السوكي","سنار","شرق سنار","سنجة"]], ["جنوب دارفور",["الردوم","الوحدة","السلام - ج د","السنطة","بليل","برام","دمسو","عد الفرسان","قريضة","كاس","كتيلا","كبم","مرشنج","نتيقة","نيالا جنوب","نيالا شمال","رهيد البردي","شرق الجبل","شطاية","تلس","أم دافوق"]], ["جنوب كردفان",["العباسية","أبو جبيهة","أبو كرشولا","البرام","الليري","القوز","الرشاد","الريف الشرقي","التضامن - ج ك","دلامي","الدلنج","غدير","هبيلة - ج ك","هيبان","كادقلي","تلودي","أم دورين"]], ["غرب دارفور",["الجنينة","بيضا","فور برنقا","هبيلة - غ د","جبل مون","كرينك","كلبس","سربا"]], ["غرب كردفان",["أبو زبد","أبيي","الدبب","الأضية","الخوي","لقاوة","الميرم","النهود","السلام - غ ك","السنوط","بابنوسة","غبيش","كيلك","ود بندة"]], ["النيل الأبيض",["الدويم","الجبلين","القطينة","السلام","قلي","كوستي","ربك","تندلتي","أم رمتة"]]]],
+  ["MR","موريتانيا","الولاية","المقاطعة",[["Hodh Chargui",["Amourj","Bassiknou","Djiguenni","Néma","Oualata","Timbédra","N'Beiket Lehwach","Adel Bagrou"]], ["Hodh El Gharbi",["Aïoun","Kobeni","Tamchekett","Tintane","Touil"]], ["Assaba",["Barkéol","Boumdeid","Guerou","Kankoussa","Kiffa"]], ["Gorgol",["Kaedi","Maghama","M'Bout","Mounguel","Lexeibe"]], ["Brakna",["Aleg","Bababé","Boghé","Magtalahjar","M'Bagne","Maal"]], ["Trarza",["Boutilimit","Keur Macen","Mederdra","Ouad Naga","R'Kiz","Rosso","Tekane"]], ["Adrar",["Aoujeft","Atar","Chinguitti","Ouadane"]], ["Dakhlet Nouadhibou",["Nouadhibou","Chami"]], ["Tagant",["Moudjeria","Tichit","Tidjikja"]], ["Guidimagha",["Ould Yengé","Sélibaby","Ghabou","Wompou"]], ["Tiris Zemmour",["Bir Moughrein","F'Deirick","Zoueirat"]], ["Inchiri",["Akjoujt","Bennechab"]], ["Nouakchott Ouest",["Ksar","Tevragh Zeina","Sebkha"]], ["Nouakchott Nord",["Toujounine","Dar Naïm","Teyarett"]], ["Nouakchott Sud",["El Mina","Arafat","Riad"]]]],
+  ["SO","الصومال","المنطقة","المقاطعة",[["أودال",["باكي","بوراما","لوغايا","زيلع"]], ["باكول",["عيل باردي","راب دوري","تايغلو","واجد","حودور"]], ["بنادر",["بونديري","عبد العزيز","داينلي","داركنلي","حمر ججب","حمر وين","هول واداغ","هليوة","حودان","كاهدة","كران","شنغاني","شيبيس","Unspecified","وابري","وداجير (المدينة)","وارديغلي","ياقشيد"]], ["باري",["بندر بيلا","بوصاصو","علولة","إسكوشوبان","قندلة","قرضو"]], ["باي",["بيدوا","بور حكبة","دينسور","قنسح ديري"]], ["جلجدود",["عبد واق","عدادو","عيل بور","عيل دير","دوسمريب"]], ["جدو",["بارديري","بلط حاوو","عيل واق","دولو","غربهاري","لوق"]], ["هيران",["بلد وين","بولو برتو","جلالاقسي"]], ["جوبا السفلى",["أفمادو","بذاذي","جمامة","كيسمايو"]], ["شبيلي السفلى",["أفغويي","براوي","كورتون واري","مركة","قريولي","سبلالي","ونلا وين"]], ["جوبا الوسطى",["بوعالي","جلب","ساكاو"]], ["شبيلي الوسطى",["عدن يبال","بلعد","عدلي","جوهر"]], ["مدج",["جالكعيو","غالدوغوب","هبيا","جاريبان","حرارديري"]], ["نوجال",["بورتينلي","إيل","غاروي"]], ["سناج",["عيل أفوين","عيريجابو","لاسقوري"]], ["سول",["عينابو","لاس عانود","تليح","حودون"]], ["توغدير",["بورعو","بوهودلي","أود وين","شيخ"]], ["وقويي جالبيد",["بربرة","غبيلي","هرجيسا"]]]],
+  ["DJ","جيبوتي","الإقليم","المديرية",[["أوبوخ",["أدايلو","داداتو","خور عنجر","مول هولي","أوبوك"]], ["تاجورة",["بالهو","درة","بحيرة عسل","موسى علي","راندا","تاجورة"]], ["دخيل",["أس عيلا","دخيل","غالافي","يوبوكي"]], ["جيبوتي",["جيبوتي"]], ["على صبيح",["علي عدي","علي صبيح","هولهول"]], ["عرتا",["عرتا"]]]],
+  ["KM","جزر القمر","الجزيرة","المحافظة",[["أنزوان (ندزواني)",["دوموني","مرماني","موتسامودو","أواني","سيما"]], ["القمر الكبرى (نغازيدجا)",["هامهاميت-مبوينكو","هامبو","إتساندرا-هامانفو","مباجيني الشرقي","مباجيني الغربي","ميتساميولي-مبودي","موروني-بامباو","أويشيلي-ديماني","كارتالا"]], ["موهيلي (موالي)",["جاندو","فومبوني","نيوماشيوي"]]]],
+];
+
+
+
+
+const money = c => `${new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format((c||0)/100)} ج.م.`;
+const esc = s => String(s??"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const STATE = {placed:"في انتظار رد المطبخ", accepted:"المطبخ وافق على الطلب", rejected:"المطبخ اعتذر عن الطلب", delivered:"تم التسليم", payment_pending:"في انتظار الدفع", payment_failed:"الدفع ما تمّش"};
+const PAY = {due_on_delivery:"الدفع عند الاستلام", paid_on_delivery:"تم تحصيل النقد عند الاستلام", not_collected:"مرفوض، مفيش تحصيل", sandbox_pending:"دفع إلكتروني (تجريبي)", sandbox_paid:"دفع إلكتروني تجريبي ناجح", sandbox_failed:"الدفع التجريبي ما تمّش", sandbox_released:"الدفع التجريبي أُلغي"};
+const TONE = {placed:"gold", accepted:"", rejected:"rust", delivered:"", payment_pending:"gold", payment_failed:"rust"};
+
+// ===== فلترة البحث: البلد ← المحافظة ← المنطقة + السعر + الأكلة/التصنيف =====
+const FILTERS = {q:"", country:"EG", gov:"", area:"", cat:"", pmin:"", pmax:""};
+let MARKET = null;
+const CATEGORIES = ["مشويات","محشي وورق عنب","أكل بيتي","حلويات","فطائر ومعجنات","مقبلات وسلطات","مشروبات"];
+const norm = s => String(s||"").toLowerCase()
+  .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+  .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+  .replace(/\s+/g," ").trim();
+const hasFilters = () => !!(FILTERS.q || FILTERS.gov || FILTERS.area || FILTERS.cat || FILTERS.pmin !== "" || FILTERS.pmax !== "");
+
+// ===== البيانات الجغرافية: بلد ← محافظة ← منطقة (من js/geo-data.js) =====
+const COUNTRY_BY_CODE = new Map(GEO.map(c => [c[0], c]));
+const DEFAULT_COUNTRY = "EG";
+const countryOf = code => COUNTRY_BY_CODE.get(code) || COUNTRY_BY_CODE.get(DEFAULT_COUNTRY);
+const govsOf = code => (countryOf(code) || [])[4] || [];
+const areasOf = (code, gov) => {
+  const g = govsOf(code).find(x => norm(x[0]) === norm(gov));
+  return g ? g[1] : [];
+};
+// فهرس اسم المنطقة ← البلد والمحافظة، عشان الأكلات القديمة اللي فيها اسم المنطقة بس تتقرأ صح
+const GEO_INDEX = (() => {
+  const m = new Map();
+  for (const c of GEO) for (const g of c[4]) for (const a of g[1]) {
+    const k = norm(a);
+    if (!m.has(k)) m.set(k, {c:c[0], g:g[0]});
+  }
+  return m;
+})();
+function dishGeo(d){
+  if (d.countryCode && d.governorate) return {c:d.countryCode, g:d.governorate};
+  return GEO_INDEX.get(norm(d.area||"")) || {c:"", g:""};
+}
+const priceNum = v => { const t = String(v ?? "").replace(/[^0-9.]/g,""); if (!t) return null; const n = Number(t); return Number.isFinite(n) ? n : null; };
+
+function matchDish(d){
+  const p = Number(d.priceCents||0);
+  const min = priceNum(FILTERS.pmin), max = priceNum(FILTERS.pmax);
+  if (min !== null && p < min * 100) return false;
+  if (max !== null && p > max * 100) return false;
+  if (FILTERS.country || FILTERS.gov) {
+    const dg = dishGeo(d);
+    if (FILTERS.country && dg.c !== FILTERS.country) return false;
+    if (FILTERS.gov && (!dg.g || norm(dg.g) !== norm(FILTERS.gov))) return false;
+  }
+  if (FILTERS.area && norm(d.area||"") !== norm(FILTERS.area)) return false;
+  if (FILTERS.cat && norm(d.category||"") !== norm(FILTERS.cat)) return false;
+  if (FILTERS.q) {
+    const q = norm(FILTERS.q);
+    const hay = [d.name, d.kitchenName, d.area, d.description, d.category].map(norm).join(" ");
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+const fpill = (label, on, attrs) => `<button type="button" class="pill${on?" selected":""}" ${attrs}>${esc(label)}</button>`;
+const catOptions = () => ['<option value="">بدون تصنيف</option>'].concat(CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`)).join("");
+
+// ===== قوائم المناطق والتصنيفات: بتتقرأ من Firestore (areas / categories) مع بديل محلي لو القراءة فشلت =====
+let CATS = CATEGORIES.slice();
+let listsLoaded = false;
+async function loadLists(){
+  if (listsLoaded) return;
+  listsLoaded = true;
+  try {
+    const [aa, cc] = await Promise.all([listAreas(), listCategories()]);
+    // مناطق Firestore القديمة بتتضاف لمناطق الإسكندرية، عشان الأكلات والمطابخ اللي عليها تفضل قابلة للفلترة
+    if (aa.length) {
+      const alex = govsOf("EG").find(g => g[0] === "الإسكندرية");
+      aa.forEach(n => { if (alex && !alex[1].some(x => norm(x) === norm(n))) alex[1].push(n); });
+    }
+    if (cc.length) CATS = cc;
+  } catch(e) { /* الفشل مش بيوقف الموقع: بنكمل بالقوايم الافتراضية */ }
+}
+
+function resultsHtml(items){
+  const list = items.filter(matchDish);
+  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "../images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='../images/vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
+  const note = list.length === items.length ? `${list.length} أكلة متاحة` : `${list.length} من ${items.length} أكلة`;
+  const empty = items.length
+    ? `<p class="empty">مفيش نتائج للفلاتر دي. جرّب بلد أو محافظة أو منطقة تانية، أو امسح الفلاتر.</p>`
+    : `<p class="empty">مفيش أكلات معروضة لسه.${prof?.role==="cook"?` <a href="#/cook">اعرض أكلاتك.</a>`:""}</p>`;
+  return `<section><div class="section-head"><h2>أكلات مميزة</h2><span class="leaf-note market-note"><span class="leaf-dot" aria-hidden="true"></span>${esc(note)}</span></div>${list.length?`<div class="cards">${cards}</div>`:panel(empty)}</section>`;
+}
+
+function filtersBar(){
+  const c = countryOf(FILTERS.country);
+  const cats = CATS.slice();
+  const countryOpts = GEO.map(x=>`<option value="${x[0]}"${x[0]===FILTERS.country?" selected":""}>${esc(x[1])}</option>`).join("");
+  const govOpts = ['<option value="">كل المحافظات</option>'].concat(govsOf(FILTERS.country).map(g=>`<option value="${esc(g[0])}"${norm(FILTERS.gov)===norm(g[0])?" selected":""}>${esc(g[0])}</option>`)).join("");
+  const areaList = FILTERS.gov ? areasOf(FILTERS.country, FILTERS.gov) : [];
+  const areaOpts = FILTERS.gov
+    ? ['<option value="">كل المناطق</option>'].concat(areaList.map(a=>`<option value="${esc(a)}"${norm(FILTERS.area)===norm(a)?" selected":""}>${esc(a)}</option>`)).join("")
+    : `<option value="">اختار ${esc(c[2]||"المحافظة")} الأول</option>`;
+  const catRow = cats.length ? `<div class="filtergroup"><span class="filterlabel">التصنيف</span><div class="search">${fpill("كل التصنيفات", !FILTERS.cat, 'data-cat=""')}${cats.map(x=>fpill(x, norm(FILTERS.cat)===norm(x), `data-cat="${esc(x)}"`)).join("")}</div></div>` : "";
+  return `<section class="filters" id="filters" aria-label="فلترة الأكلات">
+    <div class="filterhead"><span class="step" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6 21 21"/></svg></span><h3>فلتر الأكلات</h3></div>
+    <div class="filtergrid geo3">
+      <label class="filterfield">البلد<select id="f-country">${countryOpts}</select></label>
+      <label class="filterfield">${esc(c[2]||"المحافظة")}<select id="f-gov">${govOpts}</select></label>
+      <label class="filterfield">${esc(c[3]||"المنطقة")}<select id="f-area"${FILTERS.gov?"":" disabled"}>${areaOpts}</select></label>
+    </div>
+    <div class="filtergrid">
+      <label class="filterfield">اسم الأكلة أو الشيف<input id="f-q" type="search" value="${esc(FILTERS.q)}" placeholder="مثال: محشي، كباب، أم علي" maxlength="60" autocomplete="off"></label>
+      <div class="filtergroup pricepair"><span class="filterlabel">السعر بالجنيه (من / إلى)</span><div class="priceinputs">
+        <input id="f-pmin" type="number" inputmode="decimal" min="0" max="99999" step="5" placeholder="من" value="${esc(FILTERS.pmin)}" aria-label="أقل سعر">
+        <input id="f-pmax" type="number" inputmode="decimal" min="0" max="99999" step="5" placeholder="إلى" value="${esc(FILTERS.pmax)}" aria-label="أعلى سعر">
+      </div></div>
+    </div>
+    ${catRow}
+    <div class="filterfoot"><button class="button ghost smallbtn" type="button" data-clear-filters ${hasFilters()?"":"hidden"}>امسح الفلاتر</button></div>
+  </section>`;
+}
+
+// بنعيد بناء شريط الفلتر لما البلد أو المحافظة تتغير (خيارات المستويات اللي تحتها بتتغير)
+function rerenderFilters(){
+  const el = document.getElementById("filters");
+  if (el) el.outerHTML = filtersBar();
+}
+
+// ===== نفس القايمة الثلاثية في النماذج (ملف الشيف وعنوان المشتري) =====
+function geoFields(prefix, o){
+  const code = COUNTRY_BY_CODE.has(o.country) ? o.country : DEFAULT_COUNTRY;
+  const c = countryOf(code);
+  const govs = govsOf(code);
+  const areas = o.gov ? areasOf(code, o.gov) : [];
+  const req = o.required ? " required" : "";
+  const countryOpts = GEO.map(x=>`<option value="${x[0]}"${x[0]===code?" selected":""}>${esc(x[1])}</option>`).join("");
+  const govOpts = ['<option value="">اختار '+(c[2]||"المحافظة")+'</option>'].concat(govs.map(g=>`<option value="${esc(g[0])}"${norm(o.gov||"")===norm(g[0])?" selected":""}>${esc(g[0])}</option>`)).join("");
+  const extra = (o.area && o.gov && !areas.some(a=>norm(a)===norm(o.area))) ? `<option value="${esc(o.area)}" selected>${esc(o.area)}</option>` : "";
+  const areaOpts = ['<option value="">اختار '+(c[3]||"المنطقة")+'</option>'].concat(areas.map(a=>`<option value="${esc(a)}"${norm(o.area||"")===norm(a)?" selected":""}>${esc(a)}</option>`)).join("") + extra;
+  return `<label>البلد<select name="country" id="${prefix}-country">${countryOpts}</select></label>
+      <label>${esc(c[2]||"المحافظة")}<select name="gov" id="${prefix}-gov"${req}>${govOpts}</select></label>
+      <label>${esc(c[3]||"المنطقة")}<select name="area" id="${prefix}-area"${req}>${areaOpts}</select></label>`;
+}
+
+// بيتنادى لما البلد يتغير في أي نموذج: بيعيد بناء المحافظات والمناطق
+function cascadeCountry(prefix){
+  const cs = document.getElementById(prefix+"-country");
+  const gs = document.getElementById(prefix+"-gov");
+  const as = document.getElementById(prefix+"-area");
+  if (!cs || !gs || !as) return;
+  const c = countryOf(cs.value);
+  const keepGov = govsOf(cs.value).some(g=>norm(g[0])===norm(gs.value)) ? gs.value : "";
+  gs.innerHTML = ['<option value="">اختار '+(c[2]||"المحافظة")+'</option>'].concat(govsOf(cs.value).map(g=>`<option value="${esc(g[0])}"${norm(g[0])===norm(keepGov)?" selected":""}>${esc(g[0])}</option>`)).join("");
+  cascadeGov(prefix);
+  const gl = gs.closest("label"), al = as.closest("label");
+  if (gl && gl.firstChild) gl.firstChild.textContent = c[2]||"المحافظة";
+  if (al && al.firstChild) al.firstChild.textContent = c[3]||"المنطقة";
+}
+// بيتنادى لما المحافظة تتغير: بيعيد بناء المناطق
+function cascadeGov(prefix){
+  const cs = document.getElementById(prefix+"-country");
+  const gs = document.getElementById(prefix+"-gov");
+  const as = document.getElementById(prefix+"-area");
+  if (!cs || !gs || !as) return;
+  const c = countryOf(cs.value);
+  const list = gs.value ? areasOf(cs.value, gs.value) : [];
+  as.innerHTML = ['<option value="">'+(gs.value?"كل المناطق":"اختار "+(c[2]||"المحافظة")+" الأول")+'</option>'].concat(list.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`)).join("");
+  as.disabled = !gs.value;
+}
+
+function refreshMarket(){
+  const box = document.getElementById("market-results");
+  if (!box || !MARKET) return;
+  box.innerHTML = resultsHtml(MARKET);
+  document.querySelectorAll("[data-cat]").forEach(b => b.classList.toggle("selected", norm(b.dataset.cat||"") === norm(FILTERS.cat)));
+  const clr = document.querySelector("[data-clear-filters]");
+  if (clr) clr.hidden = !hasFilters();
+}
+
+
+const view = document.getElementById("view");
+const bar = document.getElementById("authbar");
+let me = null, prof = null, notice = null, busy = false;
+
+
+function msgFor(e){
+  const m = String(e?.message || e?.error_description || "");
+  const c = String(e?.code || "");
+  if (/Invalid login credentials/i.test(m) || c === "invalid_credentials") return "البريد أو كلمة السر غلط.";
+  if (/already registered|already been registered/i.test(m) || c === "user_already_exists") return "البريد ده معمول بيه حساب بالفعل. جرّب تسجيل الدخول.";
+  if (/Password should be|weak.?password/i.test(m) || c === "weak_password") return "كلمة السر لازم ١٢ حرف على الأقل.";
+  if (/Email not confirmed/i.test(m) || c === "email_not_confirmed") return "الحساب محتاج تأكيد الإيميل. راجع بريدك.";
+  if (/row-level security|permission denied/i.test(m) || c === "42501") return "ماعندكش صلاحية للخطوة دي.";
+  if (/duplicate key/i.test(m) || c === "23505") return "البيانات دي متسجلة بالفعل.";
+  if (/Failed to fetch|network|Load failed/i.test(m)) return "مفيش اتصال. جرّب تاني.";
+  if (/rate limit|too many/i.test(m)) return "محاولات كتير. استنى شوية.";
+  return m || "حصلت مشكلة. جرّب تاني.";
+}
+const msgHtml = m => `<div class="msg ${m.type}">${esc(m.text)}</div>`;
+const pagehead = (tag,t,p) => `<div class="pagehead"><span class="tag">${esc(tag)}</span><h1>${esc(t)}</h1>${p?`<p>${esc(p)}</p>`:""}</div>`;
+const panel = (body, cls="") => `<section class="panel ${cls}">${body}</section>`;
+const stateBadge = s => `<span class="badge ${TONE[s]||""}">${esc(STATE[s]||s)}</span>`;
+
+function setupNotice(){
+  return pagehead("إعداد مطلوب","الموقع مستني إعدادات Supabase","")+panel(`<p class="muted">لسه مفيش مشروع Supabase متوصل بالموقع. بنحط عنوان المشروع والمفتاح العام في ملف <bdi>supabase-config.js</bdi> والموقع يشتغل.</p>`);
+}
+
+function navBar(){
+  if (!me) return `<a class="button ghost smallbtn" href="#/login">دخول</a><a class="button alt smallbtn" href="#/signup">اعمل حساب</a>`;
+  const role = prof?.role === "cook" ? "شيف" : prof?.role === "buyer" ? "مشتري" : "";
+  const home = prof?.role === "cook" ? `<a class="button ghost smallbtn" href="#/cook">مطبخي</a>` : `<a class="button ghost smallbtn" href="#/orders">طلباتي</a>`;
+  return `<span class="navnote">${esc(prof?.name || me.email || "")}${role?` · ${role}`:""}</span>${home}<form data-action="logout" class="inline-form"><button class="button ghost smallbtn" type="submit">خروج</button></form>`;
+}
+
+function hero(){
+  return `<section class="hero"><div class="hero-text"><span class="tag">أكلة بيتي · سوق الأكل البيتي</span><h1>أكل بيتي من مطابخ قريبة</h1><p>شوف الأكلات المميزة، اعرف مين بيعملها، واطلب من حسابك بالدفع عند الاستلام.</p><div class="actions"><a class="button" href="#/signup">اعمل حساب</a><a class="button alt" href="#/login">دخول</a></div></div><figure class="hero-photo"><img src="../images/vine-leaves.jpg" alt="محشي ورق عنب من مطبخ بيتي"></figure></section>`;
+}
+
+const VIEWS = {
+  async market(){
+    await loadLists();
+    MARKET = await listMarket();
+    return hero()
+      + filtersBar(MARKET)
+      + `<div id="market-results">${resultsHtml(MARKET)}</div>`;
+  },
+
+  async signup(){
+    if (me && prof) { location.hash = prof.role === "cook" ? "#/cook" : "#/orders"; return ""; }
+    return pagehead("حساب جديد","ابدأ مع أكلة بيتي","اختار هتستخدم الموقع إزاي، واملأ بياناتك.")+panel(`<form class="form" data-action="signup">
+      <label>نوع الحساب<select name="role"><option value="buyer">مشتري · بطلب أكل</option><option value="cook">شيف · بعرض أكلاتي</option></select></label>
+      <label>اسمك<input name="name" required minlength="2" maxlength="70" autocomplete="name"></label>
+      <label>البريد الإلكتروني<input name="email" type="email" required maxlength="150" autocomplete="email" dir="ltr"></label>
+      <label>كلمة السر (١٢ حرف على الأقل)<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" dir="ltr"></label>
+      <button class="button full" type="submit">اعمل الحساب</button></form>`, "highlight");
+  },
+
+  async login(){
+    return pagehead("دخول","دخول حسابك","اكتب بيانات حسابك عشان تكمل.")+panel(`<form class="form" data-action="login">
+      <label>البريد الإلكتروني<input name="email" type="email" required maxlength="150" autocomplete="email" dir="ltr"></label>
+      <label>كلمة السر<input name="password" type="password" required maxlength="128" autocomplete="current-password" dir="ltr"></label>
+      <button class="button full" type="submit">دخول</button></form>`);
+  },
+
+  async cook(){
+    if (!me) { location.hash = "#/login"; return ""; }
+    if (prof?.role !== "cook") return pagehead("مطبخي","الصفحة دي للشيفات","اعمل حساب شيف عشان تعرض أكلاتك.")+panel(`<p class="empty">حسابك حساب مشتري.</p>`);
+    await loadLists();
+    const k = await getKitchen(me.id);
+    let contact = "";
+    if (k) { try { contact = await getContact(me.id); } catch {} }
+    const dishes = await listDishesByCook(me.id);
+    const orders = await listOrdersByCook(me.id);
+    const profileForm = `<form class="form" data-action="save-kitchen">
+      <label>اسم المطبخ<input name="name" required minlength="2" maxlength="70" value="${esc(k?.name||"")}"></label>
+      ${geoFields("k", {country:k?.countryCode, gov:k?.governorate, area:k?.area, required:true})}
+      <label>وسيلة التواصل (واتساب/تليفون)<input name="contact" maxlength="90" value="${esc(contact)}" dir="ltr"></label>
+      <label class="inline"><input type="checkbox" name="showContact" value="yes" ${k?.showContact?"checked":""}> شاركها مع المشترين المسجلين</label>
+      <button class="button" type="submit">${k?"حفظ التعديل":"احفظ ملف المطبخ"}</button></form>`;
+    const dishForm = k ? `<form class="form" data-action="add-dish">
+      <label>اسم الأكلة<input name="name" required minlength="2" maxlength="80"></label>
+      <label>الوصف والمكونات والحصة<textarea name="description" required minlength="4" maxlength="400"></textarea></label>
+      <label>السعر بالجنيه<input name="price" required inputmode="decimal" pattern="[0-9]{1,5}(\\.[0-9]{1,2})?" dir="ltr" placeholder="120"></label>
+      <label>التصنيف (اختياري)<select name="category">${catOptions()}</select></label>
+      <label>رابط صورة (اختياري)<input name="imageUrl" maxlength="500" dir="ltr" placeholder="https://…"></label>
+      <button class="button" type="submit">اعرض الأكلة</button></form>` : `<p class="empty">احفظ ملف المطبخ الأول عشان تضيف أكلات.</p>`;
+    const dishList = dishes.length ? dishes.map(d=>`<div class="row details"><span>${esc(d.name)} · ${money(d.priceCents)} ${d.active?'<span class="badge">معروضة</span>':'<span class="badge rust">مخفية</span>'}</span><form data-action="toggle-dish" data-id="${d.id}"><input type="hidden" name="active" value="${d.active?"0":"1"}"><button class="button ghost smallbtn" type="submit">${d.active?"إخفاء":"إعادة عرض"}</button></form><a class="button ghost smallbtn" href="#/dish-edit/${d.id}">تعديل أو حذف</a></div>`).join("") : `<p class="empty">مفيش أكلات لسه.</p>`;
+    const orderList = orders.length ? orders.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents)}</span></div><p class="muted">${esc(o.address)} · <bdi>${esc(o.phone)}</bdi></p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : `<p class="empty">مفيش طلبات لسه.</p>`;
+    return pagehead("حساب الشيف","لوحة مطبخي", k ? `${k.name} · ${k.area}` : "ابدأ بملف مطبخك")
+      + panel(`<div class="panelhead"><span class="step">١</span><h3>ملف المطبخ</h3></div>${profileForm}`)
+      + panel(`<div class="panelhead"><span class="step">٢</span><h3>أكلاتي المميزة</h3></div>${dishForm}<hr class="sep">${dishList}`)
+      + `<div class="section-head"><h2>الطلبات الواردة</h2></div>${orderList}`;
+  },
+
+  async "dish-edit"(id){
+    if (!me) { location.hash = "#/login"; return ""; }
+    if (!id) { location.hash = "#/cook"; return ""; }
+    await loadLists();
+    const d = await getDish(id);
+    if (!d) return pagehead("تعديل أكلة","الأكلة مش موجودة","")+panel(`<p class="empty">يمكن اتمسحت. <a href="#/cook">رجوع للوحة الشيف.</a></p>`);
+    if (d.cookId !== me.id) return pagehead("تعديل أكلة","الأكلة دي مش بتاعتك","الشيف صاحب الأكلة بس اللي يقدر يعدّلها أو يحذفها.")+panel(`<p class="empty"><a href="#/cook">رجوع للوحة الشيف.</a></p>`);
+    const catOpts = ['<option value="">بدون تصنيف</option>'].concat(CATS.map(c=>`<option value="${esc(c)}"${norm(d.category||"")===norm(c)?" selected":""}>${esc(c)}</option>`)).join("");
+    const priceVal = (Number(d.priceCents||0)/100).toFixed(2).replace(/\.00$/,"");
+    return pagehead("تعديل أكلة","عدّل أكلتك أو امسحها","التعديل بيظهر للمشترين على طول.")
+      + panel(`<form class="form" data-action="update-dish" data-id="${esc(id)}">
+      <label>اسم الأكلة<input name="name" required minlength="2" maxlength="80" value="${esc(d.name||"")}"></label>
+      <label>الوصف والمكونات والحصة<textarea name="description" required minlength="4" maxlength="400">${esc(d.description||"")}</textarea></label>
+      <label>السعر بالجنيه<input name="price" required inputmode="decimal" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" dir="ltr" value="${priceVal}"></label>
+      <label>التصنيف (اختياري)<select name="category">${catOpts}</select></label>
+      <label>رابط صورة (اختياري)<input name="imageUrl" maxlength="500" dir="ltr" value="${esc(d.imageUrl||"")}"></label>
+      <button class="button" type="submit">حفظ التعديل</button> <a class="button ghost" href="#/cook">رجوع</a></form>`)
+      + panel(`<div class="panelhead"><h3>حذف الأكلة</h3></div><p class="muted">الحذف نهائي ومش بيرجع. لو عايز تخفيها بس، استخدم «إخفاء» من لوحة الشيف.</p><form data-action="delete-dish" data-id="${esc(id)}"><button class="button ghost" type="submit">حذف الأكلة نهائيًا</button></form>`);
+  },
+
+  async orders(){
+    if (!me) { location.hash = "#/login"; return ""; }
+    const items = await listOrdersByBuyer(me.id);
+    return pagehead("حساب المشتري","طلباتي","تابع حالة كل طلب من هنا.")
+      + (items.length ? items.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents)}</span></div><p class="muted">${esc(o.address)}</p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : panel(`<p class="empty">مفيش طلبات لسه. <a href="#/">شوف الأكلات.</a></p>`));
+  },
+
+  async dish(id){
+    if (!id) { location.hash = "#/"; return ""; }
+    const d = await getDish(id);
+    if (!d) return pagehead("أكلة","الأكلة مش موجودة","يمكن الشيف شالها من العرض.");
+    let k = null, contact = "";
+    try { k = await getKitchen(d.cookId); } catch {}
+    if (me) { try { contact = await getContact(d.cookId); } catch {} }
+    const info = `<div class="orderprod"><img class="miniimg thumb" src="${esc(d.imageUrl||"../images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='../images/vine-leaves.jpg'"><div><h3>${esc(d.name)}</h3><p class="muted">${esc(k?.name||d.kitchenName||"مطبخ بيتي")}${(k?.area||d.area)?` · ${esc(k?.area||d.area)}`:""}</p></div></div><div class="row rule"><span class="qty">سعر الحصة</span><span class="price">${money(d.priceCents)}</span></div><p class="muted">${esc(d.description)}</p>${contact?`<p class="details">التواصل: <bdi>${esc(contact)}</bdi></p>`:""}`;
+    let buy;
+    if (!me) buy = `<p class="empty">سجّل دخولك كمشتري عشان تطلب. <a href="#/login">دخول</a> · <a href="#/signup">حساب جديد</a></p>`;
+    else if (prof?.role !== "buyer") buy = `<p class="empty">الطلب متاح من حساب المشتري بس.</p>`;
+    else buy = `<form class="form" data-action="place-order" data-id="${id}">
+      <label>الكمية<input name="qty" type="number" min="1" max="20" value="1" required></label>
+      ${geoFields("o", {country:prof?.countryCode||DEFAULT_COUNTRY, gov:prof?.governorate||"", area:prof?.area||"", required:true})}
+      <label>اسم الشارع والعمارة<input name="address" required minlength="4" maxlength="200" autocomplete="street-address" placeholder="مثال: ١٢ شارع فؤاد، الدور التالت"></label>
+      <label>رقم التواصل<input name="phone" type="tel" required minlength="8" maxlength="23" autocomplete="tel" dir="ltr" value="${esc(prof?.phone||"")}"></label>
+      <label>طريقة الدفع<select name="method"><option value="cod">نقدًا عند الاستلام</option><option value="card">بطاقة أونلاين (تجريبي)</option></select></label>
+      <button class="button full" type="submit">تأكيد الطلب</button></form><p class="fine">الدفع الإلكتروني في وضع تجريبي: مفيش خصم حقيقي ومفيش بيانات بطاقة بتتخزن.</p>`;
+    return pagehead("أكلة مميزة", d.name, "من مطبخ بيتي")+panel(info)+panel(`<h3>اطلب الأكلة</h3>${buy}`);
+  },
+
+  async order(id){
+    if (!me) { location.hash = "#/login"; return ""; }
+    const o = await getOrder(id);
+    if (!o) return pagehead("طلب","الطلب مش موجود","");
+    const isCook = o.cookId === me.id, isBuyer = o.buyerId === me.id;
+    let actions = "";
+    if (isCook && o.state === "placed") actions = `<div class="actions-row"><form data-action="cook-state" data-id="${id}"><input type="hidden" name="state" value="accepted"><button class="button smallbtn" type="submit">قبول الطلب</button></form><form data-action="cook-state" data-id="${id}"><input type="hidden" name="state" value="rejected"><button class="button ghost smallbtn" type="submit">رفض الطلب</button></form></div>`;
+    if (isCook && o.state === "accepted") actions = `<div class="actions-row"><form data-action="cook-state" data-id="${id}"><input type="hidden" name="state" value="delivered"><button class="button smallbtn" type="submit">${o.method==="cod"?"تأكيد التسليم واستلام النقد":"تأكيد التسليم"}</button></form></div>`;
+    if (isBuyer && o.state === "payment_pending") actions = `<div class="actions-row"><a class="button" href="#/pay/${id}">كمّل الدفع</a></div>`;
+    return pagehead("طلب", `طلب ${esc(o.dishName)}`, STATE[o.state]||"")
+      + panel(`<div class="kv"><span>الأكلة</span><b>${esc(o.dishName)}</b></div><div class="kv"><span>الكمية</span><b>${o.qty}</b></div><div class="kv"><span>الإجمالي</span><b class="price">${money(o.totalCents)}</b></div><div class="kv"><span>الدفع</span><b>${esc(PAY[o.payment]||o.payment)}</b></div><div class="kv"><span>الحالة</span><b>${stateBadge(o.state)}</b></div>`)
+      + panel(`<h3>التوصيل</h3><p class="details">${esc(o.address)}</p><p class="details"><bdi>${esc(o.phone)}</bdi></p>`)
+      + (actions?panel(actions):"");
+  },
+
+  async pay(id){
+    if (!me) { location.hash = "#/login"; return ""; }
+    const o = await getOrder(id);
+    if (!o) return pagehead("دفع","الطلب مش موجود","");
+    if (o.buyerId !== me.id) return pagehead("دفع","الطلب مش بتاعك","");
+    if (o.method !== "card" || o.state !== "payment_pending") { location.hash = `#/order/${id}`; return ""; }
+    return pagehead("دفع تجريبي","الدفع بالبطاقة (تجريبي)","مفيش خصم حقيقي. البيانات مش بتتخزن ومش بتتبعت لأي جهة.")
+      + panel(`<div class="kv"><span>الأكلة</span><b>${esc(o.dishName)}</b></div><div class="kv"><span>الإجمالي</span><b class="price">${money(o.totalCents)}</b></div>`)
+      + panel(`<form class="form" data-action="pay" data-id="${id}">
+        <label>رقم البطاقة التجريبية<input name="card" required inputmode="numeric" maxlength="23" dir="ltr" placeholder="4242 4242 4242 4242"></label>
+        <button class="button full" type="submit">ادفع تجريبيًا</button></form>
+        <p class="fine">للتجربة: <bdi>4242 4242 4242 4242</bdi> = نجاح، <bdi>4000 0000 0000 0002</bdi> = رفض.</p>`);
+  }
+};
+
+const ACTIONS = {
+  async signup(fd){
+    const name = String(fd.get("name")||"").trim(), email = String(fd.get("email")||"").trim().toLowerCase(), password = String(fd.get("password")||""), role = String(fd.get("role")||"");
+    if (name.length < 2 || !["cook","buyer"].includes(role) || password.length < 12) throw new Error("راجع الاسم وكلمة السر (١٢ حرف على الأقل).");
+    const u = await signUpUser(email, password, name, role);
+    me = {id: u.id, email: u.email || email};
+    prof = await getProfile(u.id);
+    notice = {type:"ok", text:"تم إنشاء الحساب."};
+    location.hash = role === "cook" ? "#/cook" : "#/";
+  },
+  async login(fd){
+    const p = await signInUser(String(fd.get("email")||"").trim().toLowerCase(), String(fd.get("password")||""));
+    prof = p;
+    notice = {type:"ok", text:"أهلًا بيك."};
+    location.hash = p && p.role === "cook" ? "#/cook" : "#/orders";
+  },
+  async logout(){
+    await signOutUser();
+    notice = {type:"ok", text:"خرجت من الحساب."};
+    location.hash = "#/";
+  },
+  async "save-kitchen"(fd){
+    const name = String(fd.get("name")||"").trim(), area = String(fd.get("area")||"").trim(), contact = String(fd.get("contact")||"").trim(), showContact = fd.get("showContact") === "yes";
+    const countryCode = String(fd.get("country")||"").trim(), governorate = String(fd.get("gov")||"").trim();
+    if (name.length < 2) throw new Error("اكتب اسم المطبخ.");
+    if (!countryCode || !governorate || area.length < 2) throw new Error("اختار البلد والمحافظة والمنطقة.");
+    await saveKitchen({name, countryCode, governorate, area, contact, showContact});
+    notice = {type:"ok", text:"تم حفظ ملف المطبخ."};
+  },
+  async "add-dish"(fd){
+    const name = String(fd.get("name")||"").trim(), description = String(fd.get("description")||"").trim(), raw = String(fd.get("price")||"").trim(), imageUrl = String(fd.get("imageUrl")||"").trim(), category = String(fd.get("category")||"").trim();
+    if (name.length < 2 || description.length < 4) throw new Error("اكتب اسم الأكلة ووصفها.");
+    if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) throw new Error("السعر لازم يكون بالجنيه، مثال 120 أو 120.50");
+    const priceCents = Math.round(parseFloat(raw) * 100);
+    if (priceCents < 100) throw new Error("أقل سعر جنيه واحد.");
+    await addDish({name, description, priceCents, category, imageUrl});
+    notice = {type:"ok", text:"تم عرض الأكلة."};
+  },
+  async "update-dish"(fd, id){
+    const name = String(fd.get("name")||"").trim(), description = String(fd.get("description")||"").trim(), raw = String(fd.get("price")||"").trim(), imageUrl = String(fd.get("imageUrl")||"").trim(), category = String(fd.get("category")||"").trim();
+    if (name.length < 2 || description.length < 4) throw new Error("اكتب اسم الأكلة ووصفها.");
+    if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) throw new Error("السعر لازم يكون بالجنيه، مثال 120 أو 120.50");
+    const priceCents = Math.round(parseFloat(raw) * 100);
+    if (priceCents < 100) throw new Error("أقل سعر جنيه واحد.");
+    const d = await getDish(id);
+    if (!d) throw new Error("الأكلة مش موجودة.");
+    if (d.cookId !== me.id) throw new Error("ماتقدرش تعدّل أكلة مش بتاعتك.");
+    await updateDish(id, {name, description, priceCents, category, imageUrl});
+    notice = {type:"ok", text:"تم حفظ التعديل."};
+    location.hash = "#/cook";
+  },
+  async "delete-dish"(fd, id){
+    const d = await getDish(id);
+    if (!d) throw new Error("الأكلة مش موجودة.");
+    if (d.cookId !== me.id) throw new Error("ماتقدرش تمسح أكلة مش بتاعتك.");
+    await deleteDish(id);
+    notice = {type:"ok", text:"تم حذف الأكلة."};
+    location.hash = "#/cook";
+  },
+  async "toggle-dish"(fd, id){
+    await setDishActive(id, fd.get("active") === "1");
+    notice = {type:"ok", text:"تم تحديث العرض."};
+  },
+  async "place-order"(fd, id){
+    const qty = Number(fd.get("qty")), method = String(fd.get("method")), street = String(fd.get("address")||"").trim(), phone = String(fd.get("phone")||"").trim();
+    const countryCode = String(fd.get("country")||"").trim(), governorate = String(fd.get("gov")||"").trim(), area = String(fd.get("area")||"").trim();
+    if (!Number.isInteger(qty) || qty < 1 || qty > 20) throw new Error("راجع الكمية (١ إلى ٢٠).");
+    if (!countryCode || !governorate || !area) throw new Error("اختار البلد والمحافظة والمنطقة.");
+    if (street.length < 4) throw new Error("اكتب اسم الشارع والعمارة.");
+    const country = (countryOf(countryCode)||[])[1] || "";
+    const address = `${area}، ${governorate}، ${country} — ${street}`;
+    if (phone.replace(/\D/g,"").length < 8) throw new Error("راجع رقم التواصل.");
+    if (!["cod","card"].includes(method)) throw new Error("اختار طريقة دفع.");
+    const d = await getDish(id);
+    if (!d || !d.active) throw new Error("الأكلة مش متاحة دلوقتي.");
+    const orderId = await placeOrder({ dishId: id, qty, method, address, phone });
+    notice = {type:"ok", text: method === "cod" ? "تم إرسال الطلب للمطبخ." : "الطلب محتاج إتمام الدفع التجريبي."};
+    location.hash = method === "cod" ? `#/order/${orderId}` : `#/pay/${orderId}`;
+  },
+  async "cook-state"(fd, id){
+    const target = String(fd.get("state"));
+    await cookSetState(id, target);
+    notice = {type:"ok", text:"تم تحديث الطلب."};
+  },
+  async pay(fd, id){
+    const raw = String(fd.get("card")||"").replace(/\s|-/g,"");
+    if (!/^\d{13,19}$/.test(raw) || !luhn(raw)) throw new Error("رقم البطاقة التجريبية غير صحيح.");
+    const ok = raw === "4242424242424242";
+    const declined = raw === "4000000000000002";
+    if (!ok && !declined) throw new Error("استخدم أرقام التجربة المكتوبة تحت الحقل.");
+    await simulatePayment(id, ok);
+    notice = ok ? {type:"ok", text:"الدفع التجريبي نجح، والطلب راح للمطبخ."} : {type:"err", text:"الدفع التجريبي اترفض. الطلب ما اتبعتش."};
+    location.hash = `#/order/${id}`;
+  }
+};
+
+function luhn(s){let sum=0,alt=false;for(let i=s.length-1;i>=0;i--){let d=+s[i];if(alt){d*=2;if(d>9)d-=9;}sum+=d;alt=!alt;}return sum%10===0;}
+
+async function render(){
+  bar.innerHTML = READY ? navBar() : "";
+  if (!READY) { view.innerHTML = setupNotice(); return; }
+  const route = location.hash.replace(/^#\/?/,"");
+  const [page, id] = route.split("/");
+  let html = "";
+  try { html = await (VIEWS[page||"market"] || VIEWS.market)(id); }
+  catch (e) { html = `<div class="msg err">${esc(msgFor(e))}</div>`; }
+  view.innerHTML = (notice ? msgHtml(notice) : "") + html;
+  notice = null;
+}
+
+document.addEventListener("submit", async e => {
+  const f = e.target.closest("form[data-action]");
+  if (!f) return;
+  e.preventDefault();
+  if (busy) return;
+  busy = true;
+  try { await ACTIONS[f.dataset.action](new FormData(f), f.dataset.id, f); }
+  catch (err) { notice = {type:"err", text: msgFor(err)}; }
+  finally { busy = false; }
+  await render();
+});
+
+document.addEventListener("input", e => {
+  const t = e.target; if (!t) return;
+  if (t.id === "f-q") { FILTERS.q = t.value; refreshMarket(); }
+  else if (t.id === "f-pmin") { FILTERS.pmin = t.value; refreshMarket(); }
+  else if (t.id === "f-pmax") { FILTERS.pmax = t.value; refreshMarket(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target; if (!t || !t.id) return;
+  if (t.id === "f-country") { FILTERS.country = t.value; FILTERS.gov = ""; FILTERS.area = ""; rerenderFilters(); refreshMarket(); return; }
+  if (t.id === "f-gov") { FILTERS.gov = t.value; FILTERS.area = ""; rerenderFilters(); refreshMarket(); return; }
+  if (t.id === "f-area") { FILTERS.area = t.value; refreshMarket(); return; }
+  if (t.id.endsWith("-country")) { cascadeCountry(t.id.slice(0, -8)); return; }
+  if (t.id.endsWith("-gov")) { cascadeGov(t.id.slice(0, -4)); return; }
+});
+document.addEventListener("click", e => {
+  const cat = e.target.closest("[data-cat]");
+  if (cat) { FILTERS.cat = cat.dataset.cat || ""; refreshMarket(); return; }
+  if (e.target.closest("[data-clear-filters]")) {
+    FILTERS.q = ""; FILTERS.country = DEFAULT_COUNTRY; FILTERS.gov = ""; FILTERS.area = ""; FILTERS.cat = ""; FILTERS.pmin = ""; FILTERS.pmax = "";
+    rerenderFilters();
+    refreshMarket();
+  }
+});
+window.addEventListener("hashchange", render);
+if (READY) {
+  onAuthChange(async u => {
+    me = u ? {id: u.id, email: u.email || ""} : null;
+    prof = null;
+    if (u) { try { prof = await getProfile(u.id); } catch {} }
+    await render();
+  });
+} else { render(); }
+
+</script>
+</body>
+</html>
