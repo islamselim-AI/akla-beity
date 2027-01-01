@@ -1,4 +1,4 @@
-import {READY, onAuthChange, signUpUser, signInUser, signOutUser, getProfile, listAreas, listCategories, listMarket, getKitchen, getContact, saveKitchen, listDishesByCook, getDish, addDish, updateDish, setDishActive, deleteDish, listOrdersByCook, listOrdersByBuyer, getOrder, placeOrder, cookSetState, simulatePayment} from "./db.js";
+import {READY, onAuthChange, signUpUser, ensureProfile, signInUser, signOutUser, getProfile, listAreas, listCategories, listMarket, getKitchen, getContact, saveKitchen, listDishesByCook, getDish, addDish, updateDish, setDishActive, deleteDish, listOrdersByCook, listOrdersByBuyer, getOrder, placeOrder, cookSetState, simulatePayment} from "./db.js";
 import {GEO} from "./geo-data.js";
 
 const money = c => `${new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format((c||0)/100)} ج.م.`;
@@ -80,9 +80,13 @@ async function loadLists(){
   } catch(e) { /* الفشل مش بيوقف الموقع: بنكمل بالقوايم الافتراضية */ }
 }
 
+const licenseBadge = st => st === "licensed" ? '<span class="badge license">مرخّص من وزارة الصحة</span>' : "";
+const demoBadge = on => on ? '<span class="badge demo">بيانات تجريبية</span>' : "";
+const badgesFor = o => licenseBadge(o.licenseStatus) + demoBadge(o.isDemo);
+
 function resultsHtml(items){
   const list = items.filter(matchDish);
-  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
+  const cards = list.map(d => `<article class="card"><img src="${esc(d.imageUrl || "images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div class="cardbody"><h3>${esc(d.name)}</h3><p>${esc(d.kitchenName||"مطبخ بيتي")}${d.area?` · ${esc(d.area)}`:""}</p><div class="badges">${badgesFor(d)}</div><div class="cardfoot"><span class="price">${money(d.priceCents)}</span><a class="pill button ghost" href="#/dish/${d.id}">عرض وطلب</a></div></div></article>`).join("");
   const note = list.length === items.length ? `${list.length} أكلة متاحة` : `${list.length} من ${items.length} أكلة`;
   const empty = items.length
     ? `<p class="empty">مفيش نتائج للفلاتر دي. جرّب بلد أو محافظة أو منطقة تانية، أو امسح الفلاتر.</p>`
@@ -188,7 +192,7 @@ function msgFor(e){
   if (/Invalid login credentials/i.test(m) || c === "invalid_credentials") return "البريد أو كلمة السر غلط.";
   if (/already registered|already been registered/i.test(m) || c === "user_already_exists") return "البريد ده معمول بيه حساب بالفعل. جرّب تسجيل الدخول.";
   if (/Password should be|weak.?password/i.test(m) || c === "weak_password") return "كلمة السر لازم ١٢ حرف على الأقل.";
-  if (/Email not confirmed/i.test(m) || c === "email_not_confirmed") return "الحساب محتاج تأكيد الإيميل. راجع بريدك.";
+  if (/Email not confirmed/i.test(m) || c === "email_not_confirmed") return "لازم تأكد بريدك الأول — افتح رابط التأكيد اللي بعتناه على إيميلك، وبعدها سجّل الدخول.";
   if (/row-level security|permission denied/i.test(m) || c === "42501") return "ماعندكش صلاحية للخطوة دي.";
   if (/duplicate key/i.test(m) || c === "23505") return "البيانات دي متسجلة بالفعل.";
   if (/Failed to fetch|network|Load failed/i.test(m)) return "مفيش اتصال. جرّب تاني.";
@@ -266,7 +270,7 @@ const VIEWS = {
     const dishList = dishes.length ? dishes.map(d=>`<div class="row details"><span>${esc(d.name)} · ${money(d.priceCents)} ${d.active?'<span class="badge">معروضة</span>':'<span class="badge rust">مخفية</span>'}</span><form data-action="toggle-dish" data-id="${d.id}"><input type="hidden" name="active" value="${d.active?"0":"1"}"><button class="button ghost smallbtn" type="submit">${d.active?"إخفاء":"إعادة عرض"}</button></form><a class="button ghost smallbtn" href="#/dish-edit/${d.id}">تعديل أو حذف</a></div>`).join("") : `<p class="empty">مفيش أكلات لسه.</p>`;
     const orderList = orders.length ? orders.map(o=>panel(`<div class="row topline"><h3>${esc(o.dishName)} · ${o.qty} حصة</h3><span class="price">${money(o.totalCents)}</span></div><p class="muted">${esc(o.address)} · <bdi>${esc(o.phone)}</bdi></p><div class="row"><span>${stateBadge(o.state)} <span class="badge gold">${esc(PAY[o.payment]||o.payment)}</span></span><a class="button ghost smallbtn" href="#/order/${o.id}">تفاصيل الطلب</a></div>`)).join("") : `<p class="empty">مفيش طلبات لسه.</p>`;
     return pagehead("حساب الشيف","لوحة مطبخي", k ? `${k.name} · ${k.area}` : "ابدأ بملف مطبخك")
-      + panel(`<div class="panelhead"><span class="step">١</span><h3>ملف المطبخ</h3></div>${profileForm}`)
+      + panel(`<div class="panelhead"><span class="step">١</span><h3>ملف المطبخ</h3></div>${k?`<div class="badges">${licenseBadge(k.licenseStatus)||'<span class="badge rust">الترخيص غير مكتمل — من غير شارة</span>'}</div><p class="fine">حالة الترخيص بيتحكم فيها الموقع، مش حسابك.</p>`:""}${profileForm}`)
       + panel(`<div class="panelhead"><span class="step">٢</span><h3>أكلاتي المميزة</h3></div>${dishForm}<hr class="sep">${dishList}`)
       + `<div class="section-head"><h2>الطلبات الواردة</h2></div>${orderList}`;
   },
@@ -305,7 +309,7 @@ const VIEWS = {
     let k = null, contact = "";
     try { k = await getKitchen(d.cookId); } catch {}
     if (me) { try { contact = await getContact(d.cookId); } catch {} }
-    const info = `<div class="orderprod"><img class="miniimg thumb" src="${esc(d.imageUrl||"images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div><h3>${esc(d.name)}</h3><p class="muted">${esc(k?.name||d.kitchenName||"مطبخ بيتي")}${(k?.area||d.area)?` · ${esc(k?.area||d.area)}`:""}</p></div></div><div class="row rule"><span class="qty">سعر الحصة</span><span class="price">${money(d.priceCents)}</span></div><p class="muted">${esc(d.description)}</p>${contact?`<p class="details">التواصل: <bdi>${esc(contact)}</bdi></p>`:""}`;
+    const info = `<div class="orderprod"><img class="miniimg thumb" src="${esc(d.imageUrl||"images/vine-leaves.jpg")}" alt="${esc(d.name)}" onerror="this.src='images/vine-leaves.jpg'"><div><h3>${esc(d.name)}</h3><p class="muted">${esc(k?.name||d.kitchenName||"مطبخ بيتي")}${(k?.area||d.area)?` · ${esc(k?.area||d.area)}`:""}</p><div class="badges">${badgesFor(d)}</div></div></div><div class="row rule"><span class="qty">سعر الحصة</span><span class="price">${money(d.priceCents)}</span></div><p class="muted">${esc(d.description)}</p>${contact?`<p class="details">التواصل: <bdi>${esc(contact)}</bdi></p>`:""}`;
     let buy;
     if (!me) buy = `<p class="empty">سجّل دخولك كمشتري عشان تطلب. <a href="#/login">دخول</a> · <a href="#/signup">حساب جديد</a></p>`;
     else if (prof?.role !== "buyer") buy = `<p class="empty">الطلب متاح من حساب المشتري بس.</p>`;
@@ -353,9 +357,14 @@ const ACTIONS = {
   async signup(fd){
     const name = String(fd.get("name")||"").trim(), email = String(fd.get("email")||"").trim().toLowerCase(), password = String(fd.get("password")||""), role = String(fd.get("role")||"");
     if (name.length < 2 || !["cook","buyer"].includes(role) || password.length < 12) throw new Error("راجع الاسم وكلمة السر (١٢ حرف على الأقل).");
-    const u = await signUpUser(email, password, name, role);
-    me = {id: u.id, email: u.email || email};
-    prof = await getProfile(u.id);
+    const res = await signUpUser(email, password, name, role);
+    if (res.needsConfirm) {
+      notice = {type:"ok", text:"تم إنشاء الحساب. بعتنا رابط تأكيد على بريدك — افتحه الأول، وبعدها سجّل الدخول."};
+      location.hash = "#/login";
+      return;
+    }
+    me = {id: res.user.id, email: res.user.email || email};
+    prof = res.profile;
     notice = {type:"ok", text:"تم إنشاء الحساب."};
     location.hash = role === "cook" ? "#/cook" : "#/";
   },
@@ -499,7 +508,7 @@ if (READY) {
   onAuthChange(async u => {
     me = u ? {id: u.id, email: u.email || ""} : null;
     prof = null;
-    if (u) { try { prof = await getProfile(u.id); } catch {} }
+    if (u) { try { prof = await ensureProfile(u); } catch {} }
     await render();
   });
 } else { render(); }

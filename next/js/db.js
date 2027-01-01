@@ -20,23 +20,36 @@ export function onAuthChange(cb){
 }
 
 export async function signUpUser(email, password, name, role){
-  const { data, error } = await sb.auth.signUp({ email, password });
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name, role } } });
   fail(error);
   const user = data?.user;
   if (!user || !user.id) throw new Error("ماعرفناش نعمل الحساب. جرّب تاني.");
-  const { error: e2 } = await sb.from("app_user").insert({ id: user.id, name, role, email });
-  if (e2) throw e2;
-  if (role === "buyer") {
-    const { error: e3 } = await sb.from("buyer").insert({ user_id: user.id });
-    if (e3) throw e3;
+  if (!data.session) {
+    // تأكيد الإيميل مطلوب: البروفايل بيتعمل أول دخول بعد ما يفتح رابط التأكيد
+    return { needsConfirm: true, email: user.email, user };
   }
-  return user;
+  const profile = await ensureProfile(user);
+  return { needsConfirm: false, user, profile };
+}
+
+// بيعمل صف البروفايل لو مش موجود (أول دخول بعد تأكيد الإيميل)
+export async function ensureProfile(user){
+  const { data, error } = await sb.from("app_user").select("id,name,role,email").eq("id", user.id).maybeSingle();
+  if (error) return null;
+  if (data) return { id: data.id, name: data.name, role: data.role, email: data.email };
+  const meta = user.user_metadata || {};
+  const name = String(meta.name || "").trim() || String(user.email || "").split("@")[0];
+  const role = meta.role === "cook" ? "cook" : "buyer";
+  const ins = await sb.from("app_user").insert({ id: user.id, name, role, email: user.email });
+  if (ins.error) return null;
+  if (role === "buyer") await sb.from("buyer").insert({ user_id: user.id });
+  return { id: user.id, name, role, email: user.email };
 }
 
 export async function signInUser(email, password){
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   fail(error);
-  return getProfile(data.user.id);
+  return ensureProfile(data.user);
 }
 
 export async function signOutUser(){ if (sb) await sb.auth.signOut(); }
@@ -65,6 +78,7 @@ const rowToDish = r => ({
   priceCents: Number(r.price_cents || 0), active: !!r.active, imageUrl: r.image_url || "",
   category: r.category_name || "", kitchenName: r.kitchen_name || "",
   area: r.area_name || "", countryCode: r.country_code || "", governorate: r.governorate || "",
+  licenseStatus: r.license_status || "unlicensed", isDemo: !!(r.dish_is_demo || r.cook_is_demo),
   createdAt: r.created_at, updatedAt: r.updated_at
 });
 const newest = (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
@@ -94,12 +108,13 @@ export async function listDishesByCook(uid){
 /* ===================== المطبخ ===================== */
 export async function getKitchen(uid){
   const { data, error } = await sb.from("cook")
-    .select("user_id,kitchen_name,show_contact,country_code,governorate,area_name,updated_at")
+    .select("user_id,kitchen_name,show_contact,country_code,governorate,area_name,license_status,is_demo,updated_at")
     .eq("user_id", uid).maybeSingle();
   fail(error);
   if (!data) return null;
   return { name: data.kitchen_name, showContact: !!data.show_contact,
-           countryCode: data.country_code || "", governorate: data.governorate || "", area: data.area_name || "" };
+           countryCode: data.country_code || "", governorate: data.governorate || "", area: data.area_name || "",
+           licenseStatus: data.license_status || "unlicensed", isDemo: !!data.is_demo };
 }
 
 export async function getContact(cookId){
