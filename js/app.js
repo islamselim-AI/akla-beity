@@ -221,7 +221,7 @@ function navBar(){
 }
 
 function hero(){
-  return `<section class="hero"><div class="hero-text"><span class="tag">أكلة بيتي · سوق الأكل البيتي</span><h1>أكل بيتي من مطابخ قريبة</h1><p>شوف الأكلات المميزة، اعرف مين بيعملها، واطلب من حسابك بالدفع عند الاستلام.</p><div class="actions"><a class="button" href="#/signup">اعمل حساب</a><a class="button alt" href="#/login">دخول</a></div></div><figure class="hero-photo"><img src="images/vine-leaves.jpg" alt="محشي ورق عنب من مطبخ بيتي"></figure></section>`;
+  return `<section class="hero"><div class="hero-text"><span class="tag">أكلة بيتي · سوق الأكل البيتي</span><h1>أكل بيتي من مطابخ قريبة</h1><p>شوف الأكلات المميزة، اعرف مين بيعملها، واطلب من حسابك بالدفع عند الاستلام.</p><div class="actions"><a class="button" href="#/signup">اعمل حساب</a><a class="button alt" href="#/login">دخول</a></div></div><figure class="hero-photo"><img src="images/hero.jpg" alt="سفرة أكل بيتي مصري فيها أطباق متنوعة"></figure></section>`;
 }
 
 const VIEWS = {

@@ -301,7 +301,7 @@ INSERT INTO cook (user_id, kitchen_name, country_code, governorate, area_name, s
 INSERT INTO dish (cook_id, name, description, price_cents, category_name, image_url, active, is_demo) VALUES
  ('a1111111-1111-4111-8111-111111111111','محشي ورق عنب (تجريبي)','ورق عنب باللحمة والليمون، الحصة ٦ قطع — بيانات تجريبية',12000,'محشي وورق عنب','https://islamselim-ai.github.io/akla-beity/images/vine-leaves.jpg',true,true),
  ('a1111111-1111-4111-8111-111111111111','فراخ مشوية (تجريبي)','فرخة بلدي على الفحم مع صوص تومية، الحصة ٤ قطع — بيانات تجريبية',20000,'مشويات','https://islamselim-ai.github.io/akla-beity/images/chicken.jpg',true,true),
- ('a1111111-1111-4111-8111-111111111111','بسبوسة بالقشطة (تجريبي)','صينية بسبوسة بالسمن البلدي والقشطة — بيانات تجريبية',6000,'حلويات','https://islamselim-ai.github.io/akla-beity/images/pastry.jpg',true,true),
+ ('a1111111-1111-4111-8111-111111111111','بسبوسة بالقشطة (تجريبي)','صينية بسبوسة بالسمن البلدي والقشطة — بيانات تجريبية',6000,'حلويات','https://islamselim-ai.github.io/akla-beity/images/dishes/basbousa.jpg',true,true),
  ('a2222222-2222-4222-8222-222222222222','كباب وكفتة (تجريبي)','طبق مشاوي مشكل مع أرز بالشعرية — بيانات تجريبية',24000,'مشويات','https://islamselim-ai.github.io/akla-beity/images/chicken.jpg',true,true),
  ('a2222222-2222-4222-8222-222222222222','فطيرة سبانخ (تجريبي)','فطيرة سبانخ بالسمسم من الفرن البلدي — بيانات تجريبية',4500,'فطائر ومعجنات','https://islamselim-ai.github.io/akla-beity/images/pastry.jpg',true,true),
  ('a2222222-2222-4222-8222-222222222222','سلطة بلدي (تجريبي)','طماطم وخيار وبصل مع دقة بلدي — بيانات تجريبية',2500,'مقبلات وسلطات','https://islamselim-ai.github.io/akla-beity/images/vine-leaves.jpg',true,true),
