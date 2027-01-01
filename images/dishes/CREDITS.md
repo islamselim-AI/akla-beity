@@ -11,3 +11,6 @@
 - `basbousa.jpg`: صورة مولّدة بالذكاء الاصطناعي خصيصًا للمشروع (مفيش حقوق طرف تالت).
 - `../hero.jpg`: بانر الصفحة الرئيسية — صورة مولّدة (سفرة أكل بيتي فيها كذا طبق)، ومش مستخدمة لأي طبق في السوق.
 - `koshari.jpg`, `fatta.jpg`, `om-ali.jpg`, `mandi.jpg`, `jareesh.jpg`, `matazeez.jpg`, `harees.jpg`, `khabeesa.jpg`: صور مولّدة بالذكاء الاصطناعي خصيصًا للمشروع (مفيش حقوق طرف تالت).
+- `sy-kibbeh.jpg`, `sy-muhammara.jpg`, `sy-halawet-jibn.jpg`, `lb-tabbouleh.jpg`, `lb-manakish.jpg`,
+  `lb-muhallebi.jpg`, `jo-mansaf.jpg`, `jo-maqluba.jpg`, `ps-musakhan.jpg`, `ps-knafeh.jpg`: صور من ويكيميديا
+  كومنز بتراخيص حرة (CC BY / CC BY-SA / CC0 / ملكية عامة) — التفاصيل والمصوّرين في صفحة `image-credits.html`.
