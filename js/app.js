@@ -190,6 +190,7 @@ function msgFor(e){
   const m = String(e?.message || e?.error_description || "");
   const c = String(e?.code || "");
   if (/Invalid login credentials/i.test(m) || c === "invalid_credentials") return "البريد أو كلمة السر غلط.";
+  if (/is invalid|invalid email|valid email/i.test(m)) return "البريد الإلكتروني مش مقبول. اكتب إيميل حقيقي وشغال.";
   if (/already registered|already been registered/i.test(m) || c === "user_already_exists") return "البريد ده معمول بيه حساب بالفعل. جرّب تسجيل الدخول.";
   if (/Password should be|weak.?password/i.test(m) || c === "weak_password") return "كلمة السر لازم ١٢ حرف على الأقل.";
   if (/Email not confirmed/i.test(m) || c === "email_not_confirmed") return "لازم تأكد بريدك الأول — افتح رابط التأكيد اللي بعتناه على إيميلك، وبعدها سجّل الدخول.";
